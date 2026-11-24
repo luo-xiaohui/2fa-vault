@@ -787,6 +787,77 @@
         color: var(--text-muted);
       }
 
+      /* 可定制下拉：Chrome / Edge 支持时，展开的选项列表用页面自己的样式；
+         Safari、Firefox 不支持，整段不生效，仍用系统菜单 */
+      @supports (appearance: base-select) {
+        select.select-control,
+        select.select-control::picker(select) {
+          appearance: base-select;
+        }
+
+        select.select-control {
+          align-items: center;
+        }
+
+        /* 用页面原来的箭头图标，不要浏览器自带的 */
+        select.select-control::picker-icon {
+          display: none;
+        }
+
+        select.select-control:open {
+          border-color: var(--border-strong);
+          color: var(--text-primary);
+        }
+
+        select.select-control::picker(select) {
+          margin-block: 6px;
+          padding: 4px;
+          border: 1px solid var(--border);
+          border-radius: var(--radius-md);
+          background-color: var(--dialog-glass);
+          -webkit-backdrop-filter: blur(18px) saturate(1.4);
+          backdrop-filter: blur(18px) saturate(1.4);
+          box-shadow: var(--glass-shadow);
+          color: var(--text-primary);
+        }
+
+        select.select-control option {
+          box-sizing: border-box;
+          gap: 0.75rem;
+          min-block-size: 34px;
+          padding: 0.35rem 0.6rem 0.35rem 0.7rem;
+          border-radius: 7px;
+          font-weight: 500;
+          color: var(--text-primary);
+          cursor: pointer;
+        }
+
+        /* 选中项的对勾放在右边，用强调色 */
+        select.select-control option::checkmark {
+          order: 1;
+          margin-inline-start: auto;
+          color: var(--accent);
+          font-weight: 600;
+        }
+
+        select.select-control option:hover,
+        select.select-control option:focus-visible {
+          background-color: var(--surface-hover);
+          outline: none;
+        }
+
+        select.select-control option:checked {
+          font-weight: 600;
+        }
+
+        /* 触屏上每行 44px，和页面其他按钮的触控区一致 */
+        @media (pointer: coarse) {
+          select.select-control option {
+            min-block-size: 44px;
+          }
+        }
+      }
+
       /* Segmented View Control */
       .segmented {
         display: inline-flex;
