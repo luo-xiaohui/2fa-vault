@@ -2914,7 +2914,13 @@
         .brand { gap: 0.25rem; }
         .brand-mark { inline-size: 22px; }
         .segmented button { padding-inline: 0.4rem; }
+      }
+      @media (max-width: 374px) {
         .cards-list:not([data-view="list"]) .card-actions { grid-column: 1 / -1; }
+      }
+      @media (max-width: 430px) {
+        .card-actions { gap: 0.05rem; }
+        .card-actions .icon-btn { min-inline-size: 40px; }
       }
     }
 
@@ -2995,7 +3001,7 @@
         .cards-list[data-view="list"] .code-hero { grid-column: 1 / -1; }
         .cards-list[data-view="list"] .code-subline { display: flex; justify-content: flex-start; }
       }
-      @media (max-width: 359px) {
+      @media (max-width: 374px) {
         .cards-list[data-view="list"] .card-actions { grid-column: 1 / -1; }
       }
 
@@ -3191,6 +3197,223 @@
       @media (max-width: 640px) {
         .search-count-hint { display: none; }
         .search-input.has-count { padding-inline-end: 5.5rem; }
+      }
+
+      /* --- 组合复制（卡片按钮反馈、设置折叠面板、备份批量文本导出、多行批量导入） --- */
+      .card-actions .combo-copy-btn.is-copied {
+        color: var(--success);
+        background-color: var(--success-soft);
+        opacity: 1;
+      }
+
+      .copyfmt-details {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background-color: var(--surface);
+        padding: 0.76rem 0.95rem;
+        box-shadow: var(--shadow-card);
+      }
+      .copyfmt-details > summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        user-select: none;
+        min-block-size: 24px;
+      }
+      .copyfmt-details > summary::-webkit-details-marker { display: none; }
+      .copyfmt-details > summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+        border-radius: 6px;
+      }
+      .copyfmt-summary-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-inline-size: 0;
+        color: var(--text-muted);
+      }
+      .copyfmt-pill {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 500;
+        padding: 0.14rem 0.5rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--surface-subtle);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        max-inline-size: 16rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .copyfmt-chevron {
+        flex-shrink: 0;
+        transition: transform 160ms ease;
+      }
+      .copyfmt-details[open] .copyfmt-chevron {
+        transform: rotate(180deg);
+      }
+      .copyfmt-body {
+        margin-block-start: 0.82rem;
+        padding-block-start: 0.82rem;
+        border-block-start: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 0.72rem;
+      }
+      .copyfmt-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 0.75rem;
+        flex-wrap: wrap;
+      }
+      .copyfmt-label {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+      .copyfmt-seg {
+        display: inline-flex;
+        flex-wrap: wrap;
+        padding: 2px;
+        border-radius: 9px;
+        background-color: var(--surface-subtle);
+        border: 1px solid var(--border);
+        gap: 2px;
+        max-inline-size: 100%;
+      }
+      .copyfmt-seg button {
+        border: 0;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 0.77rem;
+        font-weight: 500;
+        padding: 0.28rem 0.6rem;
+        border-radius: 7px;
+        cursor: pointer;
+        min-block-size: 28px;
+        transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+      }
+      .copyfmt-seg button:hover {
+        color: var(--text-primary);
+      }
+      .copyfmt-seg button[aria-checked="true"] {
+        background-color: var(--surface);
+        color: var(--text-primary);
+        font-weight: 600;
+        box-shadow: var(--shadow-card);
+      }
+      .copyfmt-checks {
+        display: flex;
+        gap: 0.5rem 1rem;
+        flex-wrap: wrap;
+      }
+      .copyfmt-checks .checkbox-row {
+        font-size: 0.8125rem;
+        color: var(--text-primary);
+      }
+      .copyfmt-preview {
+        background-color: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.58rem 0.78rem;
+      }
+      .copyfmt-preview-cap {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-block-end: 0.24rem;
+      }
+      .copyfmt-preview-val {
+        font-family: var(--font-mono);
+        font-size: 0.79rem;
+        color: var(--text-primary);
+        white-space: pre-wrap;
+        word-break: break-all;
+        line-height: 1.45;
+      }
+
+      .backup-text-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 0.75rem;
+        flex-wrap: wrap;
+      }
+      .backup-text-link {
+        border: 0;
+        background: transparent;
+        padding: 0.2rem 0.35rem;
+        border-radius: 6px;
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .backup-text-link:hover {
+        background-color: var(--accent-soft);
+      }
+      .backup-text-preview {
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        background-color: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 0.45rem 0.7rem;
+        overflow-wrap: anywhere;
+      }
+
+      .batch-import-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem 0.75rem;
+        flex-wrap: wrap;
+        padding: 0.62rem 0.82rem;
+        border-radius: 11px;
+        background-color: var(--accent-soft);
+        border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+        font-size: 0.8125rem;
+        color: var(--text-primary);
+      }
+      .batch-import-banner .btn {
+        min-block-size: 32px;
+        padding: 0.3rem 0.78rem;
+        font-size: 0.79rem;
+        white-space: nowrap;
+      }
+
+      .qr-combo-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        padding-block-start: 0.25rem;
+        border-block-start: 1px solid var(--border);
+      }
+      .migration-pwd-badge {
+        display: inline-block;
+        margin-inline-start: 0.35rem;
+        padding: 0.04rem 0.42rem;
+        font-size: 0.68rem;
+        font-weight: 550;
+        border-radius: var(--radius-pill);
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        vertical-align: middle;
+      }
+
+      @media (max-width: 480px) {
+        .copyfmt-pill { max-inline-size: 9.5rem; }
       }
 
       [aria-busy="true"] { cursor: progress; }
@@ -3435,6 +3658,10 @@
             <input id="qrFileInput" type="file" accept="image/*" class="visually-hidden" tabindex="-1" aria-hidden="true">
           </div>
           <div id="qrParseMsg" class="error-msg" role="status"></div>
+          <div id="batchTextImportBanner" class="batch-import-banner" hidden>
+            <span id="batchTextImportDesc"></span>
+            <button id="openBatchTextImportBtn" type="button" class="btn btn-primary" data-i18n="account.import.batchBtn">批量预览并导入 →</button>
+          </div>
           <button id="manualEntryBtn" type="button" class="btn btn-ghost" data-i18n="account.manualEntry">没有二维码？直接手动填写密钥 →</button>
         </div>
         <div id="accountConfirmFields">
@@ -3679,6 +3906,10 @@
         </div>
         <div id="qrUriText" class="uri-preview">otpauth://totp/...（已隐藏密钥）</div>
       </div>
+      <div class="qr-combo-row">
+        <span class="field-hint" data-i18n="qr.comboLabel">文本凭据（含 Base32 密钥）</span>
+        <button id="copyQrComboBtn" type="button" class="chip-btn" data-i18n="qr.copyCombo">复制组合文本</button>
+      </div>
     </div>
     <div class="dialog-footer">
       <button type="button" class="btn" data-dialog-close="qrDialog" data-i18n="common.done">完成</button>
@@ -3722,6 +3953,35 @@
         <div class="action-row">
           <button id="exportEncryptedBtn" type="button" class="btn btn-primary" data-i18n="backup.export.encryptedBtn">导出加密备份（.2favault.json）</button>
           <button id="exportPlainBtn" type="button" class="btn" data-i18n="backup.export.plainBtn">导出明文 JSON</button>
+        </div>
+      </fieldset>
+
+      <fieldset id="backupTextSection" class="settings-group">
+        <legend>
+          <span data-i18n="backup.text.legend">批量文本清单</span>
+          <span id="backupTextCountPill" class="section-status-pill"></span>
+        </legend>
+        <p class="field-hint" data-i18n="backup.text.desc">按一行一条输出账号文本（沿用你在设置中选定的分隔符与字段选项），方便迁移交接或批量再导入。</p>
+        <div class="backup-text-controls">
+          <div class="copyfmt-seg" role="radiogroup" data-i18n-aria-label="backup.text.modeAria" aria-label="批量文本 2FA 内容">
+            <button type="button" role="radio" name="backupTextMode" data-backup-text-mode="secret" aria-checked="true" data-i18n="copyFmt.mode.secret">Base32 密钥</button>
+            <button type="button" role="radio" name="backupTextMode" data-backup-text-mode="code" aria-checked="false" data-i18n="copyFmt.mode.code">当前验证码</button>
+          </div>
+          <button id="openCopyFmtFromBackupBtn" type="button" class="backup-text-link" data-i18n="backup.text.editFmt">自定义格式 →</button>
+        </div>
+        <div id="backupTextScopeWrap" class="backup-text-controls" hidden>
+          <span class="copyfmt-label" data-i18n="backup.text.scopeLabel">导出范围</span>
+          <div class="copyfmt-seg" role="radiogroup" data-i18n-aria-label="backup.text.scopeAria" aria-label="批量文本导出范围">
+            <button type="button" role="radio" data-backup-text-scope="all" aria-checked="true" id="backupScopeAllBtn"></button>
+            <button type="button" role="radio" data-backup-text-scope="filtered" aria-checked="false" id="backupScopeFilteredBtn"></button>
+          </div>
+        </div>
+        <div id="backupTextFormatPreview" class="backup-text-preview"></div>
+        <div id="backupTextCodeWarn" class="inline-alert is-warn" hidden></div>
+        <div id="backupTextFeedback" class="error-msg" role="status"></div>
+        <div class="action-row">
+          <button id="copyAllTextBtn" type="button" class="btn" data-i18n="backup.text.copyBtn">复制全部文本</button>
+          <button id="exportTxtListBtn" type="button" class="btn" data-i18n="backup.text.exportBtn">导出 .txt 清单</button>
         </div>
       </fieldset>
 
@@ -3886,6 +4146,44 @@
           </div>
         </form>
       </fieldset>
+
+      <details id="copyFmtDetails" class="copyfmt-details">
+        <summary>
+          <span data-i18n="copyFmt.summary">快捷组合复制格式</span>
+          <span class="copyfmt-summary-right">
+            <span id="copyFmtSummaryPill" class="copyfmt-pill"></span>
+            <svg class="copyfmt-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </summary>
+        <div class="copyfmt-body">
+          <div class="copyfmt-row">
+            <span class="copyfmt-label" data-i18n="copyFmt.twoFaLabel">2FA 字段内容</span>
+            <div class="copyfmt-seg" role="radiogroup" data-i18n-aria-label="copyFmt.twoFaAria" aria-label="选择组合复制时的 2FA 内容">
+              <button type="button" role="radio" data-copyfmt-mode="secret" aria-checked="true" data-i18n="copyFmt.mode.secret">Base32 密钥</button>
+              <button type="button" role="radio" data-copyfmt-mode="code" aria-checked="false" data-i18n="copyFmt.mode.code">当前验证码</button>
+            </div>
+          </div>
+          <div class="copyfmt-row">
+            <span class="copyfmt-label" data-i18n="copyFmt.delimLabel">分隔符</span>
+            <div class="copyfmt-seg" role="radiogroup" data-i18n-aria-label="copyFmt.delimAria" aria-label="选择字段分隔符">
+              <button type="button" role="radio" data-copyfmt-delim="---" aria-checked="true">---</button>
+              <button type="button" role="radio" data-copyfmt-delim="----" aria-checked="false">----</button>
+              <button type="button" role="radio" data-copyfmt-delim="|" aria-checked="false">|</button>
+              <button type="button" role="radio" data-copyfmt-delim="tab" aria-checked="false" data-i18n="copyFmt.delim.tab">Tab</button>
+              <button type="button" role="radio" data-copyfmt-delim="newline" aria-checked="false" data-i18n="copyFmt.delim.newline">换行</button>
+            </div>
+          </div>
+          <div class="copyfmt-checks">
+            <label class="checkbox-row"><input id="copyFmtIssuer" type="checkbox"><span data-i18n="copyFmt.opt.issuer">含平台名</span></label>
+            <label class="checkbox-row"><input id="copyFmtLabels" type="checkbox"><span data-i18n="copyFmt.opt.labels">带字段标签</span></label>
+            <label class="checkbox-row"><input id="copyFmtNote" type="checkbox"><span data-i18n="copyFmt.opt.note">含备注</span></label>
+          </div>
+          <div class="copyfmt-preview">
+            <div class="copyfmt-preview-cap" data-i18n="copyFmt.previewCap">示例输出（未设密码等空字段自动省略）</div>
+            <div id="copyFmtPreviewVal" class="copyfmt-preview-val"></div>
+          </div>
+        </div>
+      </details>
 
       <fieldset class="settings-group">
         <legend data-i18n="settings.data.legend">数据管理</legend>
@@ -16410,11 +16708,12 @@ var qrcode = function() {
         SORT: 'vault2fa_v1_sort',
         AUTOLOCK: 'vault2fa_v1_autolock_min',
         PWD_HINT: 'vault2fa_v1_pwd_hint_shown',
+        COPY_FMT: 'vault2fa_v1_copyfmt',
       };
       let startupStorageError = null;
       const preferences = {};
       try {
-        for (const name of ['THEME', 'LANG', 'VIEW', 'SORT', 'AUTOLOCK', 'PWD_HINT']) preferences[name] = localStorage.getItem(KEYS[name]);
+        for (const name of ['THEME', 'LANG', 'VIEW', 'SORT', 'AUTOLOCK', 'PWD_HINT', 'COPY_FMT']) preferences[name] = localStorage.getItem(KEYS[name]);
       } catch (error) {
         if (!(error instanceof DOMException) || !['SecurityError', 'InvalidStateError'].includes(error.name)) throw error;
         startupStorageError = error;
@@ -16859,6 +17158,64 @@ var qrcode = function() {
           'err.backupAccountsOrVer': '备份缺少账号列表或版本不受支持',
           'err.conflictElsewhere': '其他页面已修改保险库',
           'err.vaultStruct': '保险库结构无效',
+          'card.copyComboAria': '组合复制 {name}（{fmt}）',
+          'card.copiedComboBtn': '已复制 {name} 组合凭据',
+          'card.copiedComboToast': '已复制 {name}：{fields}',
+          'card.copiedComboNoPwdToast': '已复制 {name}：{fields}（未设密码）',
+          'card.copiedComboExpiringToast': '已复制 {name}：{fields}（剩余 {sec} 秒刷新）',
+          'card.copiedComboNoPwdExpiringToast': '已复制 {name}：{fields}（未设密码，剩余 {sec} 秒刷新）',
+          'manualCopy.comboDesc': '无法自动写入剪贴板，请手动复制 {name} 的组合文本：',
+          'manualCopy.batchTextDesc': '无法自动写入剪贴板，请手动复制以下账号文本清单：',
+          'copyFmt.summary': '快捷组合复制格式',
+          'copyFmt.twoFaLabel': '2FA 字段内容',
+          'copyFmt.twoFaAria': '选择组合复制时的 2FA 内容',
+          'copyFmt.mode.code': '当前验证码',
+          'copyFmt.mode.secret': 'Base32 密钥',
+          'copyFmt.delimLabel': '分隔符',
+          'copyFmt.delimAria': '选择字段分隔符',
+          'copyFmt.delim.tab': 'Tab',
+          'copyFmt.delim.newline': '换行',
+          'copyFmt.opt.issuer': '含平台名',
+          'copyFmt.opt.labels': '带字段标签',
+          'copyFmt.opt.note': '含备注',
+          'copyFmt.previewCap': '示例输出（未设密码等空字段自动省略）',
+          'copyFmt.sampleNote': '工作主号',
+          'copyFmt.field.issuer': '平台',
+          'copyFmt.field.account': '账号',
+          'copyFmt.field.password': '密码',
+          'copyFmt.field.code': '验证码',
+          'copyFmt.field.secret': '密钥',
+          'copyFmt.field.note': '备注',
+          'qr.comboLabel': '文本凭据（含 Base32 密钥）',
+          'qr.copyCombo': '复制组合文本',
+          'qr.copiedComboBtn': '已复制',
+          'qr.copiedComboStatus': '已复制包含 Base32 密钥的组合文本',
+          'backup.text.legend': '批量文本清单',
+          'backup.text.desc': '按一行一条输出账号文本（沿用你在设置中选定的分隔符与字段选项），方便迁移交接或批量再导入。',
+          'backup.text.modeAria': '批量文本 2FA 内容',
+          'backup.text.editFmt': '自定义格式 →',
+          'backup.text.scopeLabel': '导出范围',
+          'backup.text.scopeAria': '批量文本导出范围',
+          'backup.text.scopeAll': '全部（{count}）',
+          'backup.text.scopeFiltered': '当前筛选（{count}）',
+          'backup.text.countPill': '{count} 条账号',
+          'backup.text.formatLine': '当前格式：{fmt}',
+          'backup.text.codeWarn': '当前验证码每 30 秒刷新，仅适合临时发送；若用于备份或迁移，建议选择 Base32 密钥。',
+          'backup.text.copyBtn': '复制全部文本',
+          'backup.text.exportBtn': '导出 .txt 清单',
+          'backup.text.confirmTitle': '确认导出明文账号清单',
+          'backup.text.confirmSecretMsg': '即将生成 {count} 条包含未加密 2FA 密钥与登录密码的明文文本。请确保只在可信环境中使用并及时清理剪贴板或文件。',
+          'backup.text.confirmCodeMsg': '即将生成 {count} 条包含账号、已保存登录密码与当前动态验证码的明文文本，请确认在可信环境中使用。',
+          'backup.text.confirmCopyOk': '确认复制到剪贴板',
+          'backup.text.confirmExportOk': '确认导出 .txt',
+          'backup.text.copiedOk': '已复制 {count} 条账号文本清单。',
+          'backup.text.exportedOk': '已导出 {count} 条账号的 .txt 文本清单。',
+          'backup.text.emptyErr': '当前没有可导出的账号。',
+          'account.import.batchDesc': '检测到 {count} 条可批量导入的账号记录',
+          'account.import.batchBtn': '批量预览并导入 ({count}) →',
+          'migration.textTitle': '批量导入文本账号',
+          'migration.textSummary': '从粘贴文本中解析到 {total} 条账号记录（其中 {supported} 条有效，已自动保留登录密码与备注）。',
+          'migration.hasPwdTag': '含密码',
         },
         en: {
           'common.closeWindow': 'Close dialog',
@@ -17297,6 +17654,64 @@ var qrcode = function() {
           'err.backupAccountsOrVer': 'Missing accounts list or unsupported backup version',
           'err.conflictElsewhere': 'Vault modified in another tab',
           'err.vaultStruct': 'Invalid vault structure',
+          'card.copyComboAria': 'Combo copy {name} ({fmt})',
+          'card.copiedComboBtn': 'Copied combo for {name}',
+          'card.copiedComboToast': 'Copied {name}: {fields}',
+          'card.copiedComboNoPwdToast': 'Copied {name}: {fields} (no password)',
+          'card.copiedComboExpiringToast': 'Copied {name}: {fields} (refreshes in {sec}s)',
+          'card.copiedComboNoPwdExpiringToast': 'Copied {name}: {fields} (no password, refreshes in {sec}s)',
+          'manualCopy.comboDesc': 'Could not access clipboard automatically. Manually copy the combined text for {name}:',
+          'manualCopy.batchTextDesc': 'Could not access clipboard automatically. Manually copy the account text list below:',
+          'copyFmt.summary': 'Combo Copy Format',
+          'copyFmt.twoFaLabel': '2FA Field',
+          'copyFmt.twoFaAria': 'Choose 2FA field content for combo copy',
+          'copyFmt.mode.code': 'Live Code',
+          'copyFmt.mode.secret': 'Base32 Secret',
+          'copyFmt.delimLabel': 'Delimiter',
+          'copyFmt.delimAria': 'Choose field delimiter',
+          'copyFmt.delim.tab': 'Tab',
+          'copyFmt.delim.newline': 'Newline',
+          'copyFmt.opt.issuer': 'Include service',
+          'copyFmt.opt.labels': 'Field labels',
+          'copyFmt.opt.note': 'Include note',
+          'copyFmt.previewCap': 'Sample output (empty fields like missing password are omitted)',
+          'copyFmt.sampleNote': 'Primary work account',
+          'copyFmt.field.issuer': 'Service',
+          'copyFmt.field.account': 'Account',
+          'copyFmt.field.password': 'Password',
+          'copyFmt.field.code': 'Code',
+          'copyFmt.field.secret': 'Secret',
+          'copyFmt.field.note': 'Note',
+          'qr.comboLabel': 'Text credentials (with Base32 secret)',
+          'qr.copyCombo': 'Copy combo text',
+          'qr.copiedComboBtn': 'Copied',
+          'qr.copiedComboStatus': 'Copied combo text with Base32 secret',
+          'backup.text.legend': 'Batch Text List',
+          'backup.text.desc': 'Export one account per line using your delimiter and field options from Settings — handy for handoff or batch re-import.',
+          'backup.text.modeAria': 'Batch text 2FA content',
+          'backup.text.editFmt': 'Customize format →',
+          'backup.text.scopeLabel': 'Scope',
+          'backup.text.scopeAria': 'Batch text export scope',
+          'backup.text.scopeAll': 'All ({count})',
+          'backup.text.scopeFiltered': 'Filtered ({count})',
+          'backup.text.countPill': '{count} accounts',
+          'backup.text.formatLine': 'Format: {fmt}',
+          'backup.text.codeWarn': 'Live codes expire every 30s and are only for immediate handoff. Use Base32 Secret for backup or migration.',
+          'backup.text.copyBtn': 'Copy all as text',
+          'backup.text.exportBtn': 'Export .txt list',
+          'backup.text.confirmTitle': 'Export Plain-Text Account List?',
+          'backup.text.confirmSecretMsg': 'This will output {count} accounts with unencrypted 2FA secrets and saved passwords in plain text. Only use in a trusted environment and clean up afterward.',
+          'backup.text.confirmCodeMsg': 'This will output {count} accounts with saved passwords and live OTP codes in plain text. Continue only in a trusted environment.',
+          'backup.text.confirmCopyOk': 'Copy to Clipboard',
+          'backup.text.confirmExportOk': 'Export .txt',
+          'backup.text.copiedOk': 'Copied text list for {count} accounts.',
+          'backup.text.exportedOk': 'Exported .txt list for {count} accounts.',
+          'backup.text.emptyErr': 'No accounts available to export.',
+          'account.import.batchDesc': 'Detected {count} accounts ready for batch import',
+          'account.import.batchBtn': 'Preview & Import ({count}) →',
+          'migration.textTitle': 'Batch Import from Text',
+          'migration.textSummary': 'Parsed {total} accounts from text ({supported} valid; saved passwords and notes are preserved).',
+          'migration.hasPwdTag': 'Password',
         },
       };
 
@@ -18594,6 +19009,161 @@ var qrcode = function() {
         return svg;
       }
 
+      // ================= COMBO COPY FORMAT ENGINE =================
+      const DEFAULT_COPY_FMT = Object.freeze({
+        twoFaMode: 'secret', // 'secret' | 'code'
+        delimiter: '---',    // '---' | '----' | '|' | 'tab' | 'newline'
+        includeIssuer: false,
+        includeLabels: false,
+        includeNote: false,
+      });
+      const ALLOWED_COPY_DELIMS = ['---', '----', '|', 'tab', 'newline'];
+
+      function readCopyFmt() {
+        try {
+          const parsed = JSON.parse(preferences.COPY_FMT || 'null');
+          if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_COPY_FMT };
+          return {
+            twoFaMode: parsed.twoFaMode === 'code' ? 'code' : 'secret',
+            delimiter: ALLOWED_COPY_DELIMS.includes(parsed.delimiter) ? parsed.delimiter : '---',
+            includeIssuer: Boolean(parsed.includeIssuer),
+            includeLabels: Boolean(parsed.includeLabels),
+            includeNote: Boolean(parsed.includeNote),
+          };
+        } catch {
+          return { ...DEFAULT_COPY_FMT };
+        }
+      }
+
+      function resolveCopyDelim(delim) {
+        if (delim === 'tab') return '\t';
+        if (delim === 'newline') return '\n';
+        return ALLOWED_COPY_DELIMS.includes(delim) ? delim : '---';
+      }
+
+      function formatCopyDelimDisplay(delim) {
+        if (delim === 'tab') return ' ⇥ ';
+        if (delim === 'newline') return ' ↵ ';
+        return delim;
+      }
+
+      function formatCopyFmtSummary(fmt, modeOverride = null) {
+        const mode = modeOverride || fmt.twoFaMode;
+        const sep = formatCopyDelimDisplay(fmt.delimiter);
+        const parts = [];
+        if (fmt.includeIssuer) parts.push(t('copyFmt.field.issuer'));
+        parts.push(t('copyFmt.field.account'));
+        parts.push(t('copyFmt.field.password'));
+        parts.push(t(mode === 'secret' ? 'copyFmt.field.secret' : 'copyFmt.field.code'));
+        if (fmt.includeNote) parts.push(t('copyFmt.field.note'));
+        return parts.join(sep);
+      }
+
+      function formatAccountCombo(acc, fmt, { liveCode = null, modeOverride = null } = {}) {
+        const mode = modeOverride || fmt.twoFaMode || 'secret';
+        const sep = resolveCopyDelim(fmt.delimiter);
+        const isMultiline = sep === '\n';
+        const items = [];
+        const pushField = (key, value) => {
+          const v = String(value ?? '');
+          if (!v) return;
+          const cleanVal = isMultiline ? v : v.replace(/\r?\n+/g, ' ').trim();
+          if (!cleanVal) return;
+          items.push({ key, label: t(`copyFmt.field.${key}`), value: cleanVal });
+        };
+
+        if (fmt.includeIssuer && acc.issuer) pushField('issuer', acc.issuer);
+        if (acc.account) pushField('account', acc.account);
+        else if (!fmt.includeIssuer && acc.issuer) pushField('account', acc.issuer);
+        if (acc.password && acc.password.length > 0) pushField('password', acc.password);
+        const twoFaVal = mode === 'secret' ? (acc.secret || '') : (liveCode || '');
+        if (twoFaVal) pushField(mode === 'secret' ? 'secret' : 'code', twoFaVal);
+        if (fmt.includeNote && acc.note && acc.note.trim()) pushField('note', acc.note.trim());
+
+        const text = items
+          .map((it) => (fmt.includeLabels ? `${it.label}: ${it.value}` : it.value))
+          .join(sep);
+        return {
+          text,
+          mode,
+          hasPassword: Boolean(acc.password && acc.password.length > 0),
+          fieldsSummary: items.map((it) => it.label).join(formatCopyDelimDisplay(fmt.delimiter)),
+        };
+      }
+
+      function parseBatchDelimitedText(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return [];
+        const toItem = (chunk) => {
+          const c = chunk.trim();
+          if (!c) return null;
+          if (/^otpauth:\/\//i.test(c)) {
+            try {
+              const p = parseOtpAuthUri(c);
+              return {
+                issuer: p.issuer || t('common.unnamed'),
+                account: p.account || '',
+                password: '',
+                secret: p.secret,
+                note: '',
+                algorithm: p.algorithm || 'SHA1',
+                digits: p.digits || 6,
+                period: p.period || 30,
+                supported: true,
+                reason: '',
+              };
+            } catch {
+              return null;
+            }
+          }
+          const d = parseDelimitedAccountText(c);
+          if (d) {
+            return {
+              issuer: d.issuer || (d.account ? d.account.split('@')[1]?.split('.')[0] : '') || t('common.unnamed'),
+              account: d.account || '',
+              password: d.password || '',
+              secret: d.secret,
+              note: d.note || '',
+              algorithm: d.algorithm || 'SHA1',
+              digits: d.digits || 6,
+              period: d.period || 30,
+              supported: true,
+              reason: '',
+            };
+          }
+          const s = extractSecretFromToken(c);
+          if (isStrongSecretMatch(s)) {
+            return {
+              issuer: t('common.unnamed'),
+              account: '',
+              password: '',
+              secret: s.secret,
+              note: '',
+              algorithm: 'SHA1',
+              digits: 6,
+              period: 30,
+              supported: true,
+              reason: '',
+            };
+          }
+          return null;
+        };
+
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length >= 2) {
+          const lineItems = lines.map(toItem).filter(Boolean);
+          if (lineItems.length >= 2) return lineItems;
+        }
+        if (/\r?\n\s*\r?\n/.test(text)) {
+          const blocks = text.split(/\r?\n\s*\r?\n+/).map((b) => b.trim()).filter(Boolean);
+          if (blocks.length >= 2) {
+            const blockItems = blocks.map(toItem).filter(Boolean);
+            if (blockItems.length >= 2) return blockItems;
+          }
+        }
+        return [];
+      }
+
       // ================= APPLICATION STATE =================
       const appState = {
         accounts: [],
@@ -18608,6 +19178,12 @@ var qrcode = function() {
         sortBy: ['custom', 'name', 'recent'].includes(preferences.SORT) ? preferences.SORT : 'custom',
         viewMode: ['list', 'grid'].includes(preferences.VIEW) ? preferences.VIEW : (matchMedia('(max-width: 700px)').matches ? 'list' : 'grid'),
         autoLockMin: preferences.AUTOLOCK === null || preferences.AUTOLOCK === undefined ? 5 : Number(preferences.AUTOLOCK),
+        copyFmt: readCopyFmt(),
+        backupTextMode: 'secret',
+        backupTextScope: 'all',
+        currentQrAccount: null,
+        pendingBatchTextItems: null,
+        migrationSource: 'migration',
         storageState: startupStorageError ? 'unavailable' : 'ready',
         baseRaw: null,
         rawRecovery: null,
@@ -18924,6 +19500,8 @@ var qrcode = function() {
         });
         syncLanguageControls();
         syncThemeControls();
+        syncCopyFmtUi();
+        if ($('backupDialog')?.open) syncBackupTextUi();
         updateHeaderStatus();
         renderStorageStatus();
         if ($('settingsDialog')?.open) {
@@ -19561,6 +20139,15 @@ var qrcode = function() {
 
       // 账号操作图标
       const ACTION_ICONS = {
+        comboCopy: () => [
+          { tag: 'rect', attrs: { x: '9', y: '9', width: '13', height: '13', rx: '2' } },
+          { tag: 'path', attrs: { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' } },
+          { tag: 'line', attrs: { x1: '12.5', y1: '13.5', x2: '18.5', y2: '13.5' } },
+          { tag: 'line', attrs: { x1: '12.5', y1: '17.5', x2: '16.5', y2: '17.5' } },
+        ],
+        check: () => [
+          { tag: 'polyline', attrs: { points: '20 6 9 17 4 12' } },
+        ],
         pin: (filled) => [{ tag: 'polygon', attrs: { points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2', fill: filled ? 'currentColor' : 'none' } }],
         qr: () => [
           { tag: 'rect', attrs: { x: '3', y: '3', width: '7', height: '7' } },
@@ -19925,9 +20512,12 @@ var qrcode = function() {
         subline.append(nextBtn);
         const actions = document.createElement('div');
         actions.className = 'card-actions';
+        const comboLabel = t('card.copyComboAria', { name: displayName, fmt: formatCopyFmtSummary(appState.copyFmt) });
+        const comboBtn = makeIconButton(comboLabel, ACTION_ICONS.comboCopy(), () => handleCopyCombo(acc, comboBtn), 'icon-btn combo-copy-btn');
         const pinBtn = makeIconButton(t(acc.pinned ? 'card.unpinAria' : 'card.pinAria', { name: displayName }), ACTION_ICONS.pin(acc.pinned), () => togglePin(acc.id));
         pinBtn.setAttribute('aria-pressed', String(Boolean(acc.pinned)));
         actions.append(
+          comboBtn,
           pinBtn,
           makeIconButton(t('card.qrAria', { name: displayName }), ACTION_ICONS.qr(), () => openQrDialog(acc)),
           makeIconButton(t('card.editAria', { name: displayName }), ACTION_ICONS.edit(), () => openAccountDialog(acc)),
@@ -20021,6 +20611,48 @@ var qrcode = function() {
         }
         showToast(t(isNext ? 'card.copiedNextOtpToast' : 'card.copiedOtpToast', { name: acc.issuer || t('common.accountFallback') }));
       }
+      const comboCopyTimers = new WeakMap();
+      async function handleCopyCombo(acc, triggerBtn = null, { modeOverride = null } = {}) {
+        const displayName = acc.issuer || acc.account || t('common.accountFallback');
+        const mode = modeOverride || appState.copyFmt.twoFaMode;
+        const period = Math.max(5, Number(acc.period) || 30);
+        let liveCode = null;
+        let remSec = period;
+        if (mode === 'code') {
+          const nowMs = Date.now();
+          try {
+            liveCode = generateTOTP({ ...acc, period, timestampMs: nowMs, stepOffset: 0 });
+          } catch {
+            showToast(t('toast.otpGenErr'));
+            return false;
+          }
+          remSec = period - (Math.floor(nowMs / 1000) % period);
+        }
+        const res = formatAccountCombo(acc, appState.copyFmt, { liveCode, modeOverride: mode });
+        if (!await copyText(res.text)) {
+          showManualCopy(res.text, t('manualCopy.comboDesc', { name: displayName }));
+          return false;
+        }
+        if (triggerBtn && triggerBtn.classList.contains('combo-copy-btn')) {
+          const origLabel = t('card.copyComboAria', { name: displayName, fmt: formatCopyFmtSummary(appState.copyFmt) });
+          triggerBtn.classList.add('is-copied');
+          triggerBtn.setAttribute('aria-label', t('card.copiedComboBtn', { name: displayName }));
+          triggerBtn.replaceChildren(svgIcon(ACTION_ICONS.check(), 14.5, 2.1));
+          clearTimeout(comboCopyTimers.get(triggerBtn));
+          comboCopyTimers.set(triggerBtn, setTimeout(() => {
+            triggerBtn.classList.remove('is-copied');
+            triggerBtn.setAttribute('aria-label', origLabel);
+            triggerBtn.replaceChildren(svgIcon(ACTION_ICONS.comboCopy(), 14.5));
+          }, 1600));
+        }
+        const expiring = mode === 'code' && remSec <= 5;
+        let toastKey = 'card.copiedComboToast';
+        if (!res.hasPassword && expiring) toastKey = 'card.copiedComboNoPwdExpiringToast';
+        else if (!res.hasPassword) toastKey = 'card.copiedComboNoPwdToast';
+        else if (expiring) toastKey = 'card.copiedComboExpiringToast';
+        showToast(t(toastKey, { name: displayName, fields: res.fieldsSummary, sec: remSec }));
+        return true;
+      }
       async function deleteAccount(acc) {
         if (!mutable()) return;
         const ok = await showConfirm({ title: t('delete.title'), message: t('delete.msg', { name: acc.issuer || t('common.accountFallback'), accPart: formatAccountParen(acc.account) }), okText: t('delete.ok'), isDanger: true });
@@ -20076,6 +20708,9 @@ var qrcode = function() {
         document.querySelector(`input[name="importMode"][value="${recovery ? 'replace' : 'merge'}"]`).checked = true;
         $('exportEncryptedBtn').disabled = recovery;
         $('exportPlainBtn').disabled = recovery;
+        appState.backupTextScope = 'all';
+        setBackupTextFeedback('');
+        syncBackupTextUi();
         $('backupSummary') && syncBackupSummaryUi();
         $('backupDialog').showModal();
       }
@@ -20476,6 +21111,7 @@ var qrcode = function() {
         updateIssuerIconPreview();
         renderGroupQuickChips();
         updateAccountLivePreview();
+        clearBatchTextBanner();
 
         showAccountStep(Boolean(acc));
         $('accountDialog').showModal();
@@ -20663,10 +21299,12 @@ var qrcode = function() {
       }
 
       // ================= MIGRATION BATCH IMPORT DIALOG =================
-      function openMigrationDialog(items) {
+      function openMigrationDialog(items, { source = 'migration' } = {}) {
         appState.pendingMigrationItems = items;
+        appState.migrationSource = source;
         const supportedCount = items.filter((i) => i.supported).length;
-        $('migrationSummary').textContent = t('migration.summary', { total: items.length, supported: supportedCount });
+        $('migrationDialogTitle').textContent = t(source === 'text' ? 'migration.textTitle' : 'migration.title');
+        $('migrationSummary').textContent = t(source === 'text' ? 'migration.textSummary' : 'migration.summary', { total: items.length, supported: supportedCount });
         $('migrationDefaultGroup').value = '';
         setErrorBox($('migrationErrorBox'), '');
 
@@ -20694,6 +21332,12 @@ var qrcode = function() {
           const nameLine = document.createElement('div');
           nameLine.className = 'migration-issuer';
           nameLine.textContent = item.issuer || t('common.unnamed');
+          if (item.password) {
+            const pwdTag = document.createElement('span');
+            pwdTag.className = 'migration-pwd-badge';
+            pwdTag.textContent = t('migration.hasPwdTag');
+            nameLine.appendChild(pwdTag);
+          }
           info.appendChild(nameLine);
           if (item.account) {
             const accLine = document.createElement('div');
@@ -20728,12 +21372,16 @@ var qrcode = function() {
 
       // ================= QR EXPORT DIALOG =================
       let qrCopyTimer = null;
+      let qrComboCopyTimer = null;
       function openQrDialog(acc) {
+        appState.currentQrAccount = acc;
         appState.currentQrUri = buildOtpAuthUri(acc);
         appState.currentQrIssuer = acc.issuer || '';
         appState.qrUriRevealed = false;
         clearTimeout(qrCopyTimer);
+        clearTimeout(qrComboCopyTimer);
         $('copyQrUriBtn').textContent = t('qr.copyUri');
+        $('copyQrComboBtn').textContent = t('qr.copyCombo');
         $('qrCopyStatus').textContent = '';
         const info = $('qrTargetInfo');
         const badge = document.createElement('div');
@@ -20768,12 +21416,21 @@ var qrcode = function() {
         }
       };
       // Search & Controls
-      // 搜索框里按回车：复制第一个匹配账号的当前验证码
+      // 搜索框里按回车：复制第一个匹配账号的当前验证码；Shift+Enter：按组合格式复制第一个匹配账号
       $('searchForm').addEventListener('submit', (e) => {
         e.preventDefault();
         if (!appState.searchQuery.trim() || appState.locked) return;
         const first = getFilteredSortedAccounts()[0];
         if (first) handleCopyOtp(first);
+      });
+      $('searchInput').addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === 'Enter' && e.shiftKey) {
+          e.preventDefault();
+          if (appState.locked) return;
+          const first = getFilteredSortedAccounts()[0];
+          if (first) handleCopyCombo(first);
+        }
       });
       $('emptyResetBtn').addEventListener('click', () => {
         appState.searchQuery = '';
@@ -21055,7 +21712,7 @@ var qrcode = function() {
           if (many) {
             e.preventDefault();
             openAccountDialog(null);
-            rejectMultiAccount(many);
+            rejectMultiAccount(many, text);
             return;
           }
           if (/^otpauth(-migration)?:\/\//i.test(text.trim()) || parseDelimitedAccountText(text)) {
@@ -21090,20 +21747,43 @@ var qrcode = function() {
         const clean = normalizeBase32(text);
         return isValidBase32(text) && (clean.length >= 16 || (clean.length >= 10 && /[2-7]/.test(clean)));
       }
-      // 一次粘贴了好几个账号（每行一个）时返回个数；单个账号分行写（账号、密码、密钥各一行）返回 0
+      // 一次粘贴了好几个账号（每行一个，或空行分隔的多行块）时返回个数；单个账号分行写（账号、密码、密钥各一行）返回 0
       function countAccountLines(text) {
         const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
         if (lines.length < 2) return 0;
         const hits = lines.filter((l) => /^otpauth:\/\//i.test(l) || parseDelimitedAccountText(l) || isStrongSecretMatch(extractSecretFromToken(l))).length;
-        return hits >= 2 ? hits : 0;
+        if (hits >= 2) return hits;
+        if (/\r?\n\s*\r?\n/.test(text)) {
+          const blocks = String(text || '').split(/\r?\n\s*\r?\n+/).map((b) => b.trim()).filter(Boolean);
+          if (blocks.length >= 2) {
+            const blockHits = blocks.filter((b) => /^otpauth:\/\//i.test(b) || parseDelimitedAccountText(b)).length;
+            if (blockHits >= 2) return blockHits;
+          }
+        }
+        return 0;
       }
-      function rejectMultiAccount(count) {
+      function clearBatchTextBanner() {
+        appState.pendingBatchTextItems = null;
+        const banner = $('batchTextImportBanner');
+        if (banner) banner.hidden = true;
+      }
+      function rejectMultiAccount(count, rawText = '') {
         setErrorBox($('qrParseMsg'), t('account.import.multiLineErr', { count }));
+        const parsedItems = rawText ? parseBatchDelimitedText(rawText) : [];
+        if (parsedItems.length >= 2) {
+          appState.pendingBatchTextItems = parsedItems;
+          $('batchTextImportDesc').textContent = t('account.import.batchDesc', { count: parsedItems.length });
+          $('openBatchTextImportBtn').textContent = t('account.import.batchBtn', { count: parsedItems.length });
+          $('batchTextImportBanner').hidden = false;
+        } else {
+          clearBatchTextBanner();
+        }
       }
       function handleImportTransfer(event, text) {
         if (!$('accountDialog').open || appState.importStage) return;
         const many = countAccountLines(text);
-        if (many) { event.preventDefault(); rejectMultiAccount(many); return; }
+        if (many) { event.preventDefault(); rejectMultiAccount(many, text); return; }
+        clearBatchTextBanner();
         if (/[\r\n]/.test(text) && parseDelimitedAccountText(text)) {
           // 账号、密码、密钥分行写的单个账号：输入框只有一行，先合成一行显示，再识别
           event.preventDefault();
@@ -21117,7 +21797,17 @@ var qrcode = function() {
           if (looksConfidentImport($('smartImportInput').value.trim())) continueImport();
         }, 0);
       }
-      $('smartImportInput').addEventListener('input', () => setErrorBox($('qrParseMsg'), ''));
+      $('smartImportInput').addEventListener('input', () => {
+        setErrorBox($('qrParseMsg'), '');
+        clearBatchTextBanner();
+      });
+      $('openBatchTextImportBtn').addEventListener('click', () => {
+        const items = appState.pendingBatchTextItems;
+        if (!items?.length) return;
+        clearBatchTextBanner();
+        $('accountDialog').close();
+        openMigrationDialog(items, { source: 'text' });
+      });
       $('smartImportInput').addEventListener('keydown', (e) => {
         if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter') {
@@ -21331,14 +22021,16 @@ var qrcode = function() {
             id: uid(),
             issuer: item.issuer,
             account: item.account,
+            password: item.password || '',
             secret: item.secret,
-            note: '',
+            note: item.note || '',
             group: defaultGrp,
             pinned: false,
             algorithm: item.algorithm,
             digits: item.digits,
-            period: 30,
+            period: item.period || 30,
             color: 'auto',
+            icon: 'auto',
             isDemo: false,
             order: ord++,
             createdAt: now,
@@ -21378,6 +22070,23 @@ var qrcode = function() {
         clearTimeout(qrCopyTimer);
         qrCopyTimer = setTimeout(() => {
           $('copyQrUriBtn').textContent = t('qr.copyUri');
+          $('qrCopyStatus').textContent = '';
+        }, 1800);
+      });
+      $('copyQrComboBtn').addEventListener('click', async () => {
+        const acc = appState.currentQrAccount;
+        if (!acc) return;
+        const { text } = formatAccountCombo(acc, appState.copyFmt, { modeOverride: 'secret' });
+        const ok = await copyText(text);
+        if (!ok) {
+          showManualCopy(text, t('manualCopy.comboDesc', { name: acc.issuer || acc.account || t('common.accountFallback') }));
+          return;
+        }
+        $('copyQrComboBtn').textContent = t('qr.copiedComboBtn');
+        $('qrCopyStatus').textContent = t('qr.copiedComboStatus');
+        clearTimeout(qrComboCopyTimer);
+        qrComboCopyTimer = setTimeout(() => {
+          $('copyQrComboBtn').textContent = t('qr.copyCombo');
           $('qrCopyStatus').textContent = '';
         }, 1800);
       });
@@ -21432,6 +22141,132 @@ var qrcode = function() {
         if (appState.storageState === 'ready' && !appState.dirty) await saveVault({ exportAt: at });
         $('backupSummary') && syncBackupSummaryUi();
         setExportFeedback(t('backup.export.plainOk'), true);
+      });
+
+      function setBackupTextFeedback(msg, isSuccess = false) {
+        const el = $('backupTextFeedback');
+        if (!el) return;
+        setErrorBox(el, msg);
+        el.classList.toggle('is-success', Boolean(msg && isSuccess));
+      }
+      function downloadTextFile(text, filename) {
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function getBackupTextTargets() {
+        const hasFilter = Boolean(appState.searchQuery.trim() || appState.activeFilter !== 'all');
+        if (hasFilter && appState.backupTextScope === 'filtered') return getFilteredSortedAccounts();
+        return [...appState.accounts].sort((a, b) => (Boolean(b.pinned) - Boolean(a.pinned)) || ((a.order ?? 0) - (b.order ?? 0)));
+      }
+      function syncBackupTextUi() {
+        const total = appState.accounts.length;
+        const filtered = getFilteredSortedAccounts().length;
+        const hasFilter = Boolean(appState.searchQuery.trim() || appState.activeFilter !== 'all');
+        if (!hasFilter) appState.backupTextScope = 'all';
+        const targets = getBackupTextTargets();
+        const recovery = appState.storageState === 'read-error';
+
+        $('backupTextCountPill').textContent = t('backup.text.countPill', { count: targets.length });
+        document.querySelectorAll('[data-backup-text-mode]').forEach((btn) => {
+          btn.setAttribute('aria-checked', String(btn.dataset.backupTextMode === appState.backupTextMode));
+        });
+        $('backupTextScopeWrap').hidden = !hasFilter;
+        if (hasFilter) {
+          $('backupScopeAllBtn').textContent = t('backup.text.scopeAll', { count: total });
+          $('backupScopeFilteredBtn').textContent = t('backup.text.scopeFiltered', { count: filtered });
+          document.querySelectorAll('[data-backup-text-scope]').forEach((btn) => {
+            btn.setAttribute('aria-checked', String(btn.dataset.backupTextScope === appState.backupTextScope));
+          });
+        }
+        $('backupTextFormatPreview').textContent = t('backup.text.formatLine', {
+          fmt: formatCopyFmtSummary(appState.copyFmt, appState.backupTextMode),
+        });
+        const codeWarn = $('backupTextCodeWarn');
+        if (appState.backupTextMode === 'code') {
+          setInlineAlert(codeWarn, t('backup.text.codeWarn'), 'warn');
+        } else {
+          setInlineAlert(codeWarn, '');
+        }
+        const disabled = recovery || targets.length === 0;
+        $('copyAllTextBtn').disabled = disabled;
+        $('exportTxtListBtn').disabled = disabled;
+      }
+      function buildBatchExportText(targets, mode) {
+        const nowMs = Date.now();
+        const joiner = appState.copyFmt.delimiter === 'newline' ? '\n\n' : '\n';
+        return targets.map((acc) => {
+          let liveCode = null;
+          if (mode === 'code') {
+            try {
+              liveCode = generateTOTP({ ...acc, period: Math.max(5, Number(acc.period) || 30), timestampMs: nowMs, stepOffset: 0 });
+            } catch {
+              liveCode = '';
+            }
+          }
+          return formatAccountCombo(acc, appState.copyFmt, { liveCode, modeOverride: mode }).text;
+        }).filter(Boolean).join(joiner);
+      }
+      document.querySelectorAll('[data-backup-text-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.backupTextMode = btn.dataset.backupTextMode === 'code' ? 'code' : 'secret';
+          setBackupTextFeedback('');
+          syncBackupTextUi();
+        });
+      });
+      document.querySelectorAll('[data-backup-text-scope]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.backupTextScope = btn.dataset.backupTextScope === 'filtered' ? 'filtered' : 'all';
+          setBackupTextFeedback('');
+          syncBackupTextUi();
+        });
+      });
+      $('openCopyFmtFromBackupBtn').addEventListener('click', () => {
+        $('backupDialog').close();
+        syncSettingsModalUi();
+        $('copyFmtDetails').open = true;
+        $('settingsDialog').showModal();
+        $('copyFmtDetails').scrollIntoView({ block: 'nearest' });
+      });
+      $('copyAllTextBtn').addEventListener('click', async () => {
+        setBackupTextFeedback('');
+        const targets = getBackupTextTargets();
+        if (!targets.length) { setBackupTextFeedback(t('backup.text.emptyErr')); return; }
+        const mode = appState.backupTextMode;
+        const okConfirm = await showConfirm({
+          title: t('backup.text.confirmTitle'),
+          message: t(mode === 'secret' ? 'backup.text.confirmSecretMsg' : 'backup.text.confirmCodeMsg', { count: targets.length }),
+          okText: t('backup.text.confirmCopyOk'),
+          isDanger: true,
+        });
+        if (!okConfirm) return;
+        const output = buildBatchExportText(targets, mode);
+        if (!await copyText(output)) {
+          showManualCopy(output, t('manualCopy.batchTextDesc'));
+          return;
+        }
+        setBackupTextFeedback(t('backup.text.copiedOk', { count: targets.length }), true);
+      });
+      $('exportTxtListBtn').addEventListener('click', async () => {
+        setBackupTextFeedback('');
+        const targets = getBackupTextTargets();
+        if (!targets.length) { setBackupTextFeedback(t('backup.text.emptyErr')); return; }
+        const mode = appState.backupTextMode;
+        const okConfirm = await showConfirm({
+          title: t('backup.text.confirmTitle'),
+          message: t(mode === 'secret' ? 'backup.text.confirmSecretMsg' : 'backup.text.confirmCodeMsg', { count: targets.length }),
+          okText: t('backup.text.confirmExportOk'),
+          isDanger: true,
+        });
+        if (!okConfirm) return;
+        const output = buildBatchExportText(targets, mode);
+        downloadTextFile(output, `2fa-vault-list-${localDateStamp()}.txt`);
+        setBackupTextFeedback(t('backup.text.exportedOk', { count: targets.length }), true);
       });
       function resetImportFile() {
         $('importFileInput').value = '';
@@ -21544,9 +22379,58 @@ var qrcode = function() {
         }
       }
 
+      function syncCopyFmtUi() {
+        const fmt = appState.copyFmt;
+        if ($('copyFmtSummaryPill')) {
+          $('copyFmtSummaryPill').textContent = formatCopyFmtSummary(fmt);
+        }
+        document.querySelectorAll('[data-copyfmt-mode]').forEach((btn) => {
+          btn.setAttribute('aria-checked', String(btn.dataset.copyfmtMode === fmt.twoFaMode));
+        });
+        document.querySelectorAll('[data-copyfmt-delim]').forEach((btn) => {
+          btn.setAttribute('aria-checked', String(btn.dataset.copyfmtDelim === fmt.delimiter));
+        });
+        if ($('copyFmtIssuer')) $('copyFmtIssuer').checked = Boolean(fmt.includeIssuer);
+        if ($('copyFmtLabels')) $('copyFmtLabels').checked = Boolean(fmt.includeLabels);
+        if ($('copyFmtNote')) $('copyFmtNote').checked = Boolean(fmt.includeNote);
+        if ($('copyFmtPreviewVal')) {
+          const sample = {
+            issuer: 'GitHub',
+            account: 'alice@example.com',
+            password: 'MyS3cret!',
+            secret: 'JBSWY3DPEHPK3PXP',
+            note: t('copyFmt.sampleNote'),
+          };
+          $('copyFmtPreviewVal').textContent = formatAccountCombo(sample, fmt, { liveCode: '913632' }).text;
+        }
+      }
+      function updateCopyFmt(patch) {
+        appState.copyFmt = { ...appState.copyFmt, ...patch };
+        writePreference('COPY_FMT', JSON.stringify(appState.copyFmt));
+        syncCopyFmtUi();
+        if ($('backupDialog')?.open) syncBackupTextUi();
+        renderAccounts();
+      }
+      document.querySelectorAll('[data-copyfmt-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          updateCopyFmt({ twoFaMode: btn.dataset.copyfmtMode === 'secret' ? 'secret' : 'code' });
+        });
+      });
+      document.querySelectorAll('[data-copyfmt-delim]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.copyfmtDelim;
+          if (ALLOWED_COPY_DELIMS.includes(d)) updateCopyFmt({ delimiter: d });
+        });
+      });
+      $('copyFmtIssuer').addEventListener('change', (e) => updateCopyFmt({ includeIssuer: e.target.checked }));
+      $('copyFmtLabels').addEventListener('change', (e) => updateCopyFmt({ includeLabels: e.target.checked }));
+      $('copyFmtNote').addEventListener('change', (e) => updateCopyFmt({ includeNote: e.target.checked }));
+      syncCopyFmtUi();
+
       function syncSettingsModalUi({ preserveStatus = false } = {}) {
         syncThemeControls();
         syncLanguageControls();
+        syncCopyFmtUi();
         if (!preserveStatus) setInlineAlert($('settingsStatus'), '');
         $('autoLockSelect').value = String(appState.autoLockMin);
         if (appState.encryptedMode) {
@@ -21581,6 +22465,7 @@ var qrcode = function() {
       });
 
       $('openSettingsBtn').addEventListener('click', () => {
+        $('copyFmtDetails').open = false;
         syncSettingsModalUi();
         $('settingsDialog').showModal();
       });
