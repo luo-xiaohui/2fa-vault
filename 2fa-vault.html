@@ -1226,6 +1226,19 @@
         color: var(--text-primary);
       }
 
+      .token-tag {
+        flex-shrink: 0;
+        padding: 0.02rem 0.32rem;
+        border-radius: 4px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-family: var(--font-mono);
+        font-size: 0.64rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        line-height: 1.35;
+      }
+
       .pwd-actions {
         display: inline-flex;
         align-items: center;
@@ -2954,6 +2967,9 @@
         .pwd-actions { gap: 1rem; }
         .password-row .icon-btn { position: relative; }
         .password-row .icon-btn::after { content: ''; position: absolute; inset: -5px -8px -11px; }
+        .password-row:has(+ .refresh-token-row) { margin-block-end: 0.4rem; }
+        .password-row:has(+ .refresh-token-row) .icon-btn::after { inset: -5px -8px -3px; }
+        .password-row + .refresh-token-row .icon-btn::after { inset: -3px -8px -8px; }
       }
 
       /* --- 顶栏 --- */
@@ -3761,8 +3777,30 @@
         </div>
 
         <details id="supplementDetails" class="adv-details">
-          <summary data-i18n="account.supplement.summary">补充信息 · 备注、分组与置顶</summary>
+          <summary data-i18n="account.supplement.summary">补充信息 · 刷新令牌、备注、分组与置顶</summary>
           <div class="optional-fields">
+
+        <div class="field">
+          <label for="accRefreshToken" data-i18n="account.refreshToken.label">Refresh Token / 刷新令牌（可选，随保险库保存）</label>
+          <div class="input-with-action">
+            <input
+              id="accRefreshToken"
+              name="refreshToken"
+              class="input-control is-mono"
+              type="password"
+              maxlength="4096"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              data-i18n-placeholder="account.refreshToken.placeholder"
+              placeholder="可选：保存 OAuth Refresh Token 等长效令牌"
+            >
+            <button id="toggleAccRefreshTokenBtn" type="button" class="icon-btn input-pwd-toggle" aria-pressed="false" data-i18n-aria-label="account.refreshToken.toggleAria" aria-label="显示刷新令牌" title="显示">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
 
         <div class="field">
           <label for="accNote" data-i18n="account.note.label">账号备注（用途、关联信息、恢复提示等）</label>
@@ -4176,6 +4214,7 @@
           <div class="copyfmt-checks">
             <label class="checkbox-row"><input id="copyFmtIssuer" type="checkbox"><span data-i18n="copyFmt.opt.issuer">含平台名</span></label>
             <label class="checkbox-row"><input id="copyFmtLabels" type="checkbox"><span data-i18n="copyFmt.opt.labels">带字段标签</span></label>
+            <label class="checkbox-row"><input id="copyFmtRefreshToken" type="checkbox"><span data-i18n="copyFmt.opt.refreshToken">含刷新令牌</span></label>
             <label class="checkbox-row"><input id="copyFmtNote" type="checkbox"><span data-i18n="copyFmt.opt.note">含备注</span></label>
           </div>
           <div class="copyfmt-preview">
@@ -16827,6 +16866,15 @@ var qrcode = function() {
           'card.showPwdTitle': '显示密码',
           'card.hidePwdTitle': '隐藏密码',
           'card.copiedPwd': '已复制 {name} 登录密码',
+          'card.copyTokenAria': '复制 {name} 刷新令牌',
+          'card.copyTokenTitle': '点击复制刷新令牌',
+          'card.copyTokenBtnAria': '一键复制 {name} 刷新令牌',
+          'card.copyTokenBtnTitle': '一键复制刷新令牌',
+          'card.showTokenAria': '显示 {name} 刷新令牌',
+          'card.hideTokenAria': '隐藏 {name} 刷新令牌',
+          'card.showTokenTitle': '显示刷新令牌',
+          'card.hideTokenTitle': '隐藏刷新令牌',
+          'card.copiedToken': '已复制 {name} 刷新令牌',
           'card.copyOtpAria': '复制 {name} 当前验证码',
           'card.copyOtpWithCodeAria': '复制 {name} 当前验证码 {code}',
           'card.copyNextAria': '复制 {name} 下一周期验证码',
@@ -16855,7 +16903,7 @@ var qrcode = function() {
           'account.step2': '确认并保存',
           'account.orQr': '或识别二维码图片',
           'account.smartImport.label': '粘贴账号信息、密钥或认证链接',
-          'account.smartImport.hint': '支持直接粘贴“账号---密码---密钥”（兼容 |、:、,、空格等分隔符）、密钥、otpauth:// 链接、批量迁移码，或在下方上传 / 粘贴二维码截图。',
+          'account.smartImport.hint': '支持直接粘贴“账号---密码---密钥”或附带 Refresh Token（兼容 |、:、,、空格、键值标签等）、密钥、otpauth:// 链接、批量迁移码，或在下方上传 / 粘贴二维码截图。',
           'account.smartImport.placeholder': '账号---密码---密钥',
           'account.dropzone.aria': '点击选择二维码图片，或拖拽、粘贴截图到此处',
           'account.dropzone.title': '选择二维码图片，或拖拽 / 粘贴截图',
@@ -16884,7 +16932,10 @@ var qrcode = function() {
           'account.livePreview.label': '实时校验',
           'account.livePreview.updating': '实时校验 · {sec} 秒后更新',
           'account.livePreview.meta': '{period}s · {digits} 位 · {algo}',
-          'account.supplement.summary': '补充信息 · 备注、分组与置顶',
+          'account.supplement.summary': '补充信息 · 刷新令牌、备注、分组与置顶',
+          'account.refreshToken.label': 'Refresh Token / 刷新令牌（可选，随保险库保存）',
+          'account.refreshToken.placeholder': '可选：保存 OAuth Refresh Token 等长效令牌',
+          'account.refreshToken.toggleAria': '显示刷新令牌',
           'account.note.label': '账号备注（用途、关联信息、恢复提示等）',
           'account.note.placeholder': '例如：主号，绑定 138****0000；备用恢复码已存于密码本…',
           'account.group.label': '分组标签',
@@ -16910,6 +16961,8 @@ var qrcode = function() {
           'account.import.fieldAccount': '账号',
           'account.import.fieldPassword': '密码',
           'account.import.fieldSecret': '密钥',
+          'account.import.fieldRefreshToken': '刷新令牌',
+          'account.import.fieldGroup': '分组',
           'account.import.fieldNote': '备注',
           'account.import.delimitedOk': '已一键识别{fields}，{tail}',
           'account.import.tailConfirm': '请确认信息后保存',
@@ -16920,7 +16973,7 @@ var qrcode = function() {
           'account.saveErr': '内容仍在页面中，尚未保存。可再次提交；也可关闭窗口后重试或导出。',
           'account.saved': '账号已保存',
           'account.savedFirst': '已保存第一个账号，建议现在导出加密备份',
-          'account.savedPwdHint': '已保存。登录密码目前没有加密，建议在“设置”里开启主密码锁',
+          'account.savedPwdHint': '已保存。登录密码和刷新令牌目前没有加密，建议在“设置”里开启主密码锁',
 
           'migration.title': '批量导入迁移账号',
           'migration.summary': '共解析到 {total} 个账号，其中 {supported} 个为可导入的 TOTP 账号。',
@@ -16959,7 +17012,7 @@ var qrcode = function() {
 
           'backup.title': '备份与恢复',
           'backup.export.legend': '导出备份文件',
-          'backup.export.desc': '包含全部验证码密钥、已保存的登录密码、分组和备注。建议定期导出保存到安全位置（如加密网盘或 U 盘），防止清理浏览器缓存导致丢失。',
+          'backup.export.desc': '包含全部验证码密钥、已保存的登录密码、刷新令牌、分组和备注。建议定期导出保存到安全位置（如加密网盘或 U 盘），防止清理浏览器缓存导致丢失。',
           'backup.export.pwdLabel': '备份加密密码（至少 8 位）',
           'backup.export.pwdPlaceholder': '输入至少 8 位密码以加密备份',
           'backup.export.pwdToggleAria': '显示备份加密密码',
@@ -16971,7 +17024,7 @@ var qrcode = function() {
           'backup.export.pwdMismatchErr': '两次输入的备份密码不一致',
           'backup.export.encryptedOk': '已生成加密备份文件，请保管好文件和密码',
           'backup.export.plainConfirmTitle': '导出明文备份',
-          'backup.export.plainConfirmMsg': '明文文件包含完整验证码密钥及已保存的登录密码。获得文件的人可以使用这些内容。确认导出？',
+          'backup.export.plainConfirmMsg': '明文文件包含完整验证码密钥、已保存的登录密码及刷新令牌。获得文件的人可以使用这些内容。确认导出？',
           'backup.export.plainConfirmOk': '导出明文',
           'backup.export.plainOk': '已生成明文备份文件',
           'backup.summary.noReal': '使用加密备份迁移账号',
@@ -17037,8 +17090,8 @@ var qrcode = function() {
           'settings.lock.legend': '主密码锁 · AES-256-GCM',
           'settings.lock.stateOff': '未启用',
           'settings.lock.stateOn': '已加密',
-          'settings.lock.descEnabled': '已开启主密码保护：浏览器本地存储中的所有密钥、登录密码与备注均以 AES-256-GCM 密文存储。',
-          'settings.lock.descDisabled': '开启后将自动把本地存储中的密钥、登录密码与备注加密为密文。',
+          'settings.lock.descEnabled': '已开启主密码保护：浏览器本地存储中的所有密钥、登录密码、刷新令牌与备注均以 AES-256-GCM 密文存储。',
+          'settings.lock.descDisabled': '开启后将自动把本地存储中的密钥、登录密码、刷新令牌与备注加密为密文。',
           'settings.lock.localTip': '在 Chrome、Edge 里直接打开本地文件时，其他本地网页也能读取未加密的数据；保存真实账号后建议开启。',
           'settings.lock.autoLockLabel': '无操作自动锁定时间',
           'settings.lock.autoLock0': '不自动锁定（仅关闭标签页或手动锁定）',
@@ -17070,7 +17123,7 @@ var qrcode = function() {
           'settings.data.addDemo': '添加示例账号',
           'settings.data.wipeAll': '清空账号数据',
           'settings.data.wipeTitle': '清空全部本地数据',
-          'settings.data.wipeMsg': '此操作将永久清除当前浏览器保存的所有 2FA 账号、登录密码、备注和加密设置且不可撤销！确定继续吗？',
+          'settings.data.wipeMsg': '此操作将永久清除当前浏览器保存的所有 2FA 账号、登录密码、刷新令牌、备注和加密设置且不可撤销！确定继续吗？',
           'settings.data.wipeOk': '确认清空',
           'settings.data.wipeUnsaved': '列表已在页面清空，但未能写入本地存储，请查看顶部提示',
           'settings.data.wipeOkToast': '已清空所有本地数据',
@@ -17177,14 +17230,17 @@ var qrcode = function() {
           'copyFmt.delim.newline': '换行',
           'copyFmt.opt.issuer': '含平台名',
           'copyFmt.opt.labels': '带字段标签',
+          'copyFmt.opt.refreshToken': '含刷新令牌',
           'copyFmt.opt.note': '含备注',
           'copyFmt.previewCap': '示例输出（未设密码等空字段自动省略）',
           'copyFmt.sampleNote': '工作主号',
+          'copyFmt.sampleRefreshToken': 'M.C519_BAY.0.U.-SampleRefreshToken',
           'copyFmt.field.issuer': '平台',
           'copyFmt.field.account': '账号',
           'copyFmt.field.password': '密码',
           'copyFmt.field.code': '验证码',
           'copyFmt.field.secret': '密钥',
+          'copyFmt.field.refreshToken': '刷新令牌',
           'copyFmt.field.note': '备注',
           'qr.comboLabel': '文本凭据（含 Base32 密钥）',
           'qr.copyCombo': '复制组合文本',
@@ -17204,8 +17260,8 @@ var qrcode = function() {
           'backup.text.copyBtn': '复制全部文本',
           'backup.text.exportBtn': '导出 .txt 清单',
           'backup.text.confirmTitle': '确认导出明文账号清单',
-          'backup.text.confirmSecretMsg': '即将生成 {count} 条包含未加密 2FA 密钥与登录密码的明文文本。请确保只在可信环境中使用并及时清理剪贴板或文件。',
-          'backup.text.confirmCodeMsg': '即将生成 {count} 条包含账号、已保存登录密码与当前动态验证码的明文文本，请确认在可信环境中使用。',
+          'backup.text.confirmSecretMsg': '即将生成 {count} 条包含未加密 2FA 密钥、登录密码及已选刷新令牌的明文文本。请确保只在可信环境中使用并及时清理剪贴板或文件。',
+          'backup.text.confirmCodeMsg': '即将生成 {count} 条包含账号、已保存登录密码、已选刷新令牌与当前动态验证码的明文文本，请确认在可信环境中使用。',
           'backup.text.confirmCopyOk': '确认复制到剪贴板',
           'backup.text.confirmExportOk': '确认导出 .txt',
           'backup.text.copiedOk': '已复制 {count} 条账号文本清单。',
@@ -17214,8 +17270,9 @@ var qrcode = function() {
           'account.import.batchDesc': '检测到 {count} 条可批量导入的账号记录',
           'account.import.batchBtn': '批量预览并导入 ({count}) →',
           'migration.textTitle': '批量导入文本账号',
-          'migration.textSummary': '从粘贴文本中解析到 {total} 条账号记录（其中 {supported} 条有效，已自动保留登录密码与备注）。',
+          'migration.textSummary': '从粘贴文本中解析到 {total} 条账号记录（其中 {supported} 条有效，已自动保留登录密码、刷新令牌与备注）。',
           'migration.hasPwdTag': '含密码',
+          'migration.hasTokenTag': '含令牌',
         },
         en: {
           'common.closeWindow': 'Close dialog',
@@ -17323,6 +17380,15 @@ var qrcode = function() {
           'card.showPwdTitle': 'Show password',
           'card.hidePwdTitle': 'Hide password',
           'card.copiedPwd': 'Copied {name} password',
+          'card.copyTokenAria': 'Copy {name} refresh token',
+          'card.copyTokenTitle': 'Click to copy refresh token',
+          'card.copyTokenBtnAria': 'Copy {name} refresh token',
+          'card.copyTokenBtnTitle': 'Copy refresh token',
+          'card.showTokenAria': 'Show {name} refresh token',
+          'card.hideTokenAria': 'Hide {name} refresh token',
+          'card.showTokenTitle': 'Show refresh token',
+          'card.hideTokenTitle': 'Hide refresh token',
+          'card.copiedToken': 'Copied {name} refresh token',
           'card.copyOtpAria': 'Copy current code for {name}',
           'card.copyOtpWithCodeAria': 'Copy current code for {name}: {code}',
           'card.copyNextAria': 'Copy next code for {name}',
@@ -17351,7 +17417,7 @@ var qrcode = function() {
           'account.step2': 'Confirm',
           'account.orQr': 'or scan a QR image',
           'account.smartImport.label': 'Paste account details, secret key, or otpauth URI',
-          'account.smartImport.hint': 'Supports "account---password---secret" (with | / : / , / space delimiters), Base32 keys, otpauth:// URIs, migration codes, or QR screenshots below.',
+          'account.smartImport.hint': 'Supports "account---password---secret" with optional Refresh Token (using | / : / , / space / key:value labels), Base32 keys, otpauth:// URIs, migration codes, or QR screenshots below.',
           'account.smartImport.placeholder': 'user---pass---secret',
           'account.dropzone.aria': 'Choose a QR code image, or drag and paste a screenshot here',
           'account.dropzone.title': 'Choose QR image, or drag / paste screenshot',
@@ -17380,7 +17446,10 @@ var qrcode = function() {
           'account.livePreview.label': 'Live preview',
           'account.livePreview.updating': 'Live preview · {sec}s left',
           'account.livePreview.meta': '{period}s · {digits}-digit · {algo}',
-          'account.supplement.summary': 'Optional · Note, Group & Pin',
+          'account.supplement.summary': 'Optional · Token, Note, Group & Pin',
+          'account.refreshToken.label': 'Refresh Token (optional, saved in vault)',
+          'account.refreshToken.placeholder': 'Optional: OAuth refresh token',
+          'account.refreshToken.toggleAria': 'Show refresh token',
           'account.note.label': 'Account Note (purpose, recovery hints, etc.)',
           'account.note.placeholder': 'e.g. Primary account; backup recovery codes stored offline…',
           'account.group.label': 'Group Tag',
@@ -17406,6 +17475,8 @@ var qrcode = function() {
           'account.import.fieldAccount': 'account',
           'account.import.fieldPassword': 'password',
           'account.import.fieldSecret': 'secret',
+          'account.import.fieldRefreshToken': 'refresh token',
+          'account.import.fieldGroup': 'group',
           'account.import.fieldNote': 'note',
           'account.import.delimitedOk': 'Parsed {fields}. {tail}',
           'account.import.tailConfirm': 'Review details and save',
@@ -17416,7 +17487,7 @@ var qrcode = function() {
           'account.saveErr': 'Changes remain on this page but were not saved. Try submitting again, or close and retry/export.',
           'account.saved': 'Account saved',
           'account.savedFirst': 'First account saved — export an encrypted backup now',
-          'account.savedPwdHint': 'Saved. Login passwords are not encrypted yet — enable Master Password Lock in Settings.',
+          'account.savedPwdHint': 'Saved. Login passwords and refresh tokens are not encrypted yet — enable Master Password Lock in Settings.',
 
           'migration.title': 'Import Migrated Accounts',
           'migration.summary': 'Found {total} accounts in migration code ({supported} importable TOTP accounts).',
@@ -17455,7 +17526,7 @@ var qrcode = function() {
 
           'backup.title': 'Backup & Restore',
           'backup.export.legend': 'Export Backup File',
-          'backup.export.desc': 'Includes all 2FA secrets, saved login passwords, groups, and notes. Export periodically to safe offline storage in case browser data is cleared.',
+          'backup.export.desc': 'Includes all 2FA secrets, saved login passwords, refresh tokens, groups, and notes. Export periodically to safe offline storage in case browser data is cleared.',
           'backup.export.pwdLabel': 'Backup Encryption Password (min 8 chars)',
           'backup.export.pwdPlaceholder': 'At least 8 characters',
           'backup.export.pwdToggleAria': 'Show backup encryption password',
@@ -17467,7 +17538,7 @@ var qrcode = function() {
           'backup.export.pwdMismatchErr': 'Backup passwords do not match',
           'backup.export.encryptedOk': 'Encrypted backup created — store both the file and password safely',
           'backup.export.plainConfirmTitle': 'Export Unencrypted Backup',
-          'backup.export.plainConfirmMsg': 'Plain JSON contains all 2FA secrets and saved login passwords in cleartext. Anyone with this file can access them. Continue?',
+          'backup.export.plainConfirmMsg': 'Plain JSON contains all 2FA secrets, saved login passwords, and refresh tokens in cleartext. Anyone with this file can access them. Continue?',
           'backup.export.plainConfirmOk': 'Export Plain JSON',
           'backup.export.plainOk': 'Plain JSON backup created',
           'backup.summary.noReal': 'Use encrypted backups to migrate accounts',
@@ -17533,8 +17604,8 @@ var qrcode = function() {
           'settings.lock.legend': 'Master Password · AES-256-GCM',
           'settings.lock.stateOff': 'Off',
           'settings.lock.stateOn': 'Encrypted',
-          'settings.lock.descEnabled': 'Master password enabled: all secrets, passwords, and notes are encrypted with AES-256-GCM in browser local storage.',
-          'settings.lock.descDisabled': 'Enable to encrypt all locally stored secrets, login passwords, and notes.',
+          'settings.lock.descEnabled': 'Master password enabled: all secrets, passwords, refresh tokens, and notes are encrypted with AES-256-GCM in browser local storage.',
+          'settings.lock.descDisabled': 'Enable to encrypt all locally stored secrets, login passwords, refresh tokens, and notes.',
           'settings.lock.localTip': 'When opened directly as a local file in Chrome or Edge, other local HTML pages can read unencrypted data here—enabling this is recommended once you save real accounts.',
           'settings.lock.autoLockLabel': 'Auto-Lock After Inactivity',
           'settings.lock.autoLock0': 'Never (lock manually or when tab closes)',
@@ -17566,7 +17637,7 @@ var qrcode = function() {
           'settings.data.addDemo': 'Add Demo Accounts',
           'settings.data.wipeAll': 'Clear All Data',
           'settings.data.wipeTitle': 'Clear All Local Data',
-          'settings.data.wipeMsg': 'This permanently deletes all 2FA accounts, login passwords, notes, and encryption settings stored in this browser and cannot be undone. Continue?',
+          'settings.data.wipeMsg': 'This permanently deletes all 2FA accounts, login passwords, refresh tokens, notes, and encryption settings stored in this browser and cannot be undone. Continue?',
           'settings.data.wipeOk': 'Clear All',
           'settings.data.wipeUnsaved': 'Cleared on page, but could not write to local storage — check the banner above',
           'settings.data.wipeOkToast': 'All local data cleared',
@@ -17673,14 +17744,17 @@ var qrcode = function() {
           'copyFmt.delim.newline': 'Newline',
           'copyFmt.opt.issuer': 'Include service',
           'copyFmt.opt.labels': 'Field labels',
+          'copyFmt.opt.refreshToken': 'Include refresh token',
           'copyFmt.opt.note': 'Include note',
           'copyFmt.previewCap': 'Sample output (empty fields like missing password are omitted)',
           'copyFmt.sampleNote': 'Primary work account',
+          'copyFmt.sampleRefreshToken': 'M.C519_BAY.0.U.-SampleRefreshToken',
           'copyFmt.field.issuer': 'Service',
           'copyFmt.field.account': 'Account',
           'copyFmt.field.password': 'Password',
           'copyFmt.field.code': 'Code',
           'copyFmt.field.secret': 'Secret',
+          'copyFmt.field.refreshToken': 'Refresh Token',
           'copyFmt.field.note': 'Note',
           'qr.comboLabel': 'Text credentials (with Base32 secret)',
           'qr.copyCombo': 'Copy combo text',
@@ -17700,8 +17774,8 @@ var qrcode = function() {
           'backup.text.copyBtn': 'Copy all as text',
           'backup.text.exportBtn': 'Export .txt list',
           'backup.text.confirmTitle': 'Export Plain-Text Account List?',
-          'backup.text.confirmSecretMsg': 'This will output {count} accounts with unencrypted 2FA secrets and saved passwords in plain text. Only use in a trusted environment and clean up afterward.',
-          'backup.text.confirmCodeMsg': 'This will output {count} accounts with saved passwords and live OTP codes in plain text. Continue only in a trusted environment.',
+          'backup.text.confirmSecretMsg': 'This will output {count} accounts with unencrypted 2FA secrets, saved passwords, and any included refresh tokens in plain text. Only use in a trusted environment and clean up afterward.',
+          'backup.text.confirmCodeMsg': 'This will output {count} accounts with saved passwords, any included refresh tokens, and live OTP codes in plain text. Continue only in a trusted environment.',
           'backup.text.confirmCopyOk': 'Copy to Clipboard',
           'backup.text.confirmExportOk': 'Export .txt',
           'backup.text.copiedOk': 'Copied text list for {count} accounts.',
@@ -17710,8 +17784,9 @@ var qrcode = function() {
           'account.import.batchDesc': 'Detected {count} accounts ready for batch import',
           'account.import.batchBtn': 'Preview & Import ({count}) →',
           'migration.textTitle': 'Batch Import from Text',
-          'migration.textSummary': 'Parsed {total} accounts from text ({supported} valid; saved passwords and notes are preserved).',
+          'migration.textSummary': 'Parsed {total} accounts from text ({supported} valid; passwords, refresh tokens, and notes are preserved).',
           'migration.hasPwdTag': 'Password',
+          'migration.hasTokenTag': 'Token',
         },
       };
 
@@ -18628,12 +18703,16 @@ var qrcode = function() {
         return `otpauth://totp/${encodeURIComponent(label)}?${params.toString()}`;
       }
 
-      const SECRET_LABEL_RE = /^(?:2fa|totp|otp|secret|key|auth|token|code|密钥|秘钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?)\s*[:：=]\s*/i;
-      const SECRET_LABEL_ONLY_RE = /^(?:2fa|totp|otp|secret|key|auth|token|code|密钥|秘钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?)$/i;
-      const ACCOUNT_LABEL_RE = /^(?:account|user(?:name)?|email|mail|login|id|账号|帐号|邮箱|用户名)\s*[:：=]\s*/i;
-      const PASSWORD_LABEL_RE = /^(?:password|passwd|pwd|密码)\s*[:：=]\s*/i;
-      const ISSUER_LABEL_RE = /^(?:platform|service|issuer|site|平台|服务|网站)\s*[:：=]\s*/i;
-      const FIELD_LABEL_ONLY_RE = /^(?:account|user(?:name)?|email|mail|login|id|password|passwd|pwd|platform|service|issuer|site|2fa|totp|otp|secret|key|auth|token|code|账号|帐号|邮箱|用户名|密码|平台|服务|网站|密钥|秘钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?)$/i;
+      const REFRESH_TOKEN_LABEL_RE = /^(?:(?:oauth[\s_-]*)?refresh[\s_-]*token|refresh|rt|刷新令牌|刷新\s*token|更新令牌)\s*[:：=]\s*/i;
+      const SECRET_LABEL_RE = /^(?:2fa(?:\s*(?:secret|key|code|token|密钥|秘钥))?|totp(?:\s*(?:secret|key))?|otp(?:\s*(?:secret|key))?|mfa(?:\s*(?:secret|key))?|secret(?:\s*key)?|authenticator(?:\s*(?:secret|key))?|auth(?:\s*(?:secret|key))?|key|token|code|密钥|秘钥|动态密钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|双重验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?|验证(?:密钥|秘钥))\s*[:：=]\s*/i;
+      const SECRET_LABEL_ONLY_RE = /^(?:2fa(?:\s*(?:secret|key|code|token|密钥|秘钥))?|totp(?:\s*(?:secret|key))?|otp(?:\s*(?:secret|key))?|mfa(?:\s*(?:secret|key))?|secret(?:\s*key)?|authenticator(?:\s*(?:secret|key))?|auth(?:\s*(?:secret|key))?|key|token|code|密钥|秘钥|动态密钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|双重验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?|验证(?:密钥|秘钥))$/i;
+      const ACCOUNT_LABEL_RE = /^(?:account|acct|user(?:\s*name)?|email(?:\s*address)?|mail|login(?:\s*(?:id|name|email))?|id|账号|帐号|邮箱|用户名|登录账号|登录邮箱)\s*[:：=]\s*/i;
+      const PASSWORD_LABEL_RE = /^(?:password|passwd|pwd|pass|登录密码|密码|口令)\s*[:：=]\s*/i;
+      const ISSUER_LABEL_RE = /^(?:platform|service|issuer|site|website|app|provider|url|domain|平台|服务|网站|网址|应用|站点)\s*[:：=]\s*/i;
+      const NOTE_LABEL_RE = /^(?:notes?|remarks?|memo|comment|desc(?:ription)?|info|备注|说明|注释)\s*[:：=]\s*/i;
+      const GROUP_LABEL_RE = /^(?:group|tag|category|folder|分组|标签|分类)\s*[:：=]\s*/i;
+      const FIELD_LABEL_ONLY_RE = /^(?:account|acct|user(?:\s*name)?|email(?:\s*address)?|mail|login(?:\s*(?:id|name|email))?|id|password|passwd|pwd|pass|platform|service|issuer|site|website|app|provider|url|domain|notes?|remarks?|memo|comment|desc(?:ription)?|info|group|tag|category|folder|(?:oauth[\s_-]*)?refresh[\s_-]*token|refresh|rt|2fa(?:\s*(?:secret|key|code|token|密钥|秘钥))?|totp(?:\s*(?:secret|key))?|otp(?:\s*(?:secret|key))?|mfa(?:\s*(?:secret|key))?|secret(?:\s*key)?|authenticator(?:\s*(?:secret|key))?|auth(?:\s*(?:secret|key))?|key|token|code|账号|帐号|邮箱|用户名|登录账号|登录邮箱|登录密码|密码|口令|平台|服务|网站|网址|应用|站点|备注|说明|注释|分组|标签|分类|刷新令牌|刷新\s*token|更新令牌|密钥|秘钥|动态密钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|双重验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?|验证(?:密钥|秘钥))$/i;
+      const INLINE_LABEL_BOUNDARY_RE = /\s+(?=(?:(?:oauth[\s_-]*)?refresh[\s_-]*token|refresh|rt|2fa(?:\s*(?:secret|key|code|token|密钥|秘钥))?|totp(?:\s*(?:secret|key))?|otp(?:\s*(?:secret|key))?|mfa(?:\s*(?:secret|key))?|secret(?:\s*key)?|authenticator(?:\s*(?:secret|key))?|auth(?:\s*(?:secret|key))?|key|token|code|account|acct|user(?:\s*name)?|email(?:\s*address)?|mail|login(?:\s*(?:id|name|email))?|password|passwd|pwd|pass|platform|service|issuer|site|website|app|provider|url|domain|notes?|remarks?|memo|comment|group|tag|账号|帐号|邮箱|用户名|登录账号|登录邮箱|登录密码|密码|口令|平台|服务|网站|网址|应用|站点|备注|说明|注释|分组|标签|刷新令牌|刷新\s*token|更新令牌|密钥|秘钥|动态密钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|双重验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?|验证(?:密钥|秘钥))\s*[:：=])/gi;
 
       function escapeRegExp(str) {
         return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -18643,10 +18722,47 @@ var qrcode = function() {
         return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(str || '').trim());
       }
 
+      function isUuid(str) {
+        return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || '').trim());
+      }
+
+      function isLikelyUrl(str) {
+        const s = String(str || '').trim();
+        if (!s || /\s/.test(s) || isLikelyEmail(s)) return false;
+        if (/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(s)) return true;
+        return /^(?:www\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.(?:com|org|net|io|dev|ai|co|cn|app|me|gg|tv|cloud|sh|edu|gov|uk|de|jp|fr|ca|au|xyz|tech|info|biz|top|site|online|store|live|pro|cc|so|to|fm|im|id|us|eu)(?:\/[^\s]*)?$/i.test(s);
+      }
+
+      function extractIssuerFromUrl(raw) {
+        const s = String(raw || '').trim();
+        if (!isLikelyUrl(s)) return null;
+        try {
+          const u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
+          const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+          const hostParts = host.split('.');
+          const base = hostParts.length >= 2 ? hostParts[hostParts.length - 2] : hostParts[0];
+          const preset = PLATFORM_PRESETS.find((p) => {
+            const pName = p.name.toLowerCase();
+            return pName === base || p.aliases.includes(base) || p.aliases.includes(host);
+          });
+          const issuer = preset ? preset.name : (base ? base[0].toUpperCase() + base.slice(1) : host);
+          const isBareHomepage = (!u.pathname || u.pathname === '/') && !u.search && !u.hash;
+          return { issuer, isBareHomepage };
+        } catch {
+          return null;
+        }
+      }
+
       function isExactPlatformName(str) {
         const q = String(str || '').trim().toLowerCase();
         if (!q) return false;
         return PLATFORM_PRESETS.some((p) => p.name.toLowerCase() === q || p.aliases.includes(q));
+      }
+
+      function cleanIssuerToken(str) {
+        const stripped = stripFieldLabel(str, ISSUER_LABEL_RE);
+        const fromUrl = extractIssuerFromUrl(stripped);
+        return fromUrl ? fromUrl.issuer : stripped;
       }
 
       function stripFieldLabel(value, labelRe) {
@@ -18655,25 +18771,90 @@ var qrcode = function() {
         return stripped || raw;
       }
 
+      function isKnownProviderRefreshToken(raw) {
+        if (/^M\.[A-Z0-9]{1,12}[._-][A-Za-z0-9._~+/=!*$-]{20,}$/.test(raw)) return true;
+        if (/^1\/\/0[A-Za-z0-9_.*!$-]{20,}$/.test(raw)) return true;
+        if (/^eyJ[A-Za-z0-9_-]{6,}\.eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}$/.test(raw)) return true;
+        if (/^(?:rt|rft|refresh|ref|oat|ory_rt|ghr|v1\.MR|def50200)[._-][A-Za-z0-9._~+/=!*$-]{14,}$/i.test(raw)) return true;
+        if (/^(?:ghr_[A-Za-z0-9]{20,}|v1\.MR[A-Za-z0-9_-]{20,}|AQ[A-Za-z0-9_-]{30,})$/.test(raw)) return true;
+        return false;
+      }
+
+      function isLikelyRefreshToken(token, { afterSecret = false } = {}) {
+        const raw = String(token || '').trim();
+        if (!raw) return false;
+        if (REFRESH_TOKEN_LABEL_RE.test(raw)) {
+          return Boolean(raw.replace(REFRESH_TOKEN_LABEL_RE, '').trim());
+        }
+        if (/\s/.test(raw) || /[^\x21-\x7E]/.test(raw)) return false;
+        if (/^otpauth(?:-migration)?:\/\//i.test(raw)) return false;
+        if (isLikelyEmail(raw) || isLikelyUrl(raw) || isUuid(raw)) return false;
+        // Known provider & standard refresh token shapes: Microsoft (M.C.../M.R3_...), Google (1//0...), JWT, prefixed tokens
+        if (isKnownProviderRefreshToken(raw)) return true;
+        if (!/^[A-Za-z0-9._~+/=!*$-]+$/.test(raw)) return false;
+        // Exclude pure hex hashes/IDs, grouped recovery codes, and lowercase hyphen/underscore slugs/dates
+        if (/^[0-9a-fA-F]{16,64}$/.test(raw)) return false;
+        if (/^[A-Za-z0-9]{4,5}(?:-[A-Za-z0-9]{4,5}){2,}$/.test(raw)) return false;
+        if (/^[a-z0-9]+(?:-[a-z0-9]+){2,}$/.test(raw)) return false;
+        if (/^[a-z]+(?:[-_][a-z]+)+$/.test(raw)) return false;
+        const hasUpper = /[A-Z]/.test(raw) ? 1 : 0;
+        const hasLower = /[a-z]/.test(raw) ? 1 : 0;
+        const hasDigit = /[0-9]/.test(raw) ? 1 : 0;
+        const hasSym = /[._~+/=!*$-]/.test(raw) ? 1 : 0;
+        const classes = hasUpper + hasLower + hasDigit + hasSym;
+        const hasTokenSym = /[._~+/=!*$]/.test(raw);
+        if (afterSecret) {
+          if (raw.length >= 24 && (classes >= 3 || (raw.length >= 32 && classes >= 2 && (hasLower || hasTokenSym)))) {
+            // Avoid classifying a standard short/medium Base32 secret as a refresh token
+            if (isValidBase32(raw) && raw.length < 48 && !hasLower && !hasTokenSym) return false;
+            return true;
+          }
+          return false;
+        }
+        if (raw.length >= 36 && classes >= 3) return true;
+        if (raw.length >= 48 && classes >= 2 && (hasLower || hasTokenSym)) return true;
+        return false;
+      }
+
+      function isProseLikeBase32FalsePositive(str, hadLabel) {
+        if (hadLabel) return false;
+        if (/[2-7]/.test(str)) return false;
+        const segs = str.split(/[\s\-_]+/).filter(Boolean);
+        if (segs.length >= 2) {
+          const cleanLen = segs.reduce((sum, s) => sum + s.length, 0);
+          if (cleanLen >= 16 && segs.every((s) => s.length === 4)) return false;
+          const allLowerOrMixed = str !== str.toUpperCase();
+          const unevenLens = new Set(segs.map((s) => s.length)).size > 1;
+          if (allLowerOrMixed && (unevenLens || segs.every((s) => s === s.toLowerCase()))) return true;
+        }
+        if (segs.length === 1 && str === str.toLowerCase() && str.length < 16) return true;
+        return false;
+      }
+
       function extractSecretFromToken(token, { minLen = 8, allowOtpAuth = true } = {}) {
         const raw = String(token || '').trim();
         if (!raw) return null;
+        if (REFRESH_TOKEN_LABEL_RE.test(raw)) return null;
         if (allowOtpAuth && /^otpauth:\/\//i.test(raw)) {
           try {
             const parsed = parseOtpAuthUri(raw);
-            return { secret: parsed.secret, otpauth: parsed, isOtpAuth: true, hadLabel: false };
+            return { secret: parsed.secret, otpauth: parsed, isOtpAuth: true, hadLabel: false, rawToken: raw };
           } catch {
             return null;
           }
         }
         const stripped = raw.replace(SECRET_LABEL_RE, '').trim();
+        const hadLabel = stripped !== raw;
         if (!stripped) return null;
+        if (isUuid(stripped)) return null;
+        if (!hadLabel && isLikelyRefreshToken(stripped)) return null;
+        if (isProseLikeBase32FalsePositive(stripped, hadLabel)) return null;
         if (!/^[A-Za-z0-9]/.test(stripped) || !/[A-Za-z0-9=]$/.test(stripped)) return null;
         if (/--|__/.test(stripped)) return null;
         if (!isValidBase32(stripped)) return null;
         const clean = normalizeBase32(stripped);
         if (clean.length < minLen) return null;
-        return { secret: clean, otpauth: null, isOtpAuth: false, hadLabel: stripped !== raw };
+        return { secret: clean, otpauth: null, isOtpAuth: false, hadLabel, rawToken: stripped };
       }
 
       function isStrongSecretMatch(match) {
@@ -18684,15 +18865,35 @@ var qrcode = function() {
         return false;
       }
 
+      function scoreSecretCandidate(c, totalParts) {
+        let score = 0;
+        if (c.match.isOtpAuth) score += 1000;
+        if (c.match.hadLabel) score += 500;
+        if (c.strong) score += 100;
+        const s = c.match.secret;
+        if (/[A-Z]/.test(s) && /[2-7]/.test(s)) score += 60;
+        if (s.length >= 16 && s.length <= 56) score += 35;
+        else if (s.length > 64) score -= 60;
+        if (c.match.rawToken && c.match.rawToken === c.match.rawToken.toUpperCase()) score += 25;
+        if ((totalParts >= 3 && c.idx === 2) || (totalParts >= 4 && c.idx === 3)) score += 15;
+        return score;
+      }
+
+      const PROTECTED_URI_RE = /(?:otpauth|https?):\/\/[^\s|｜;；\t\r\n]+?(?=(?:\s|[|｜;；\t\r\n]|([-_=|:;/#~*+—])\1{2,}|$))/gi;
+      const PROTECTED_TOKEN_RE = /(?<![A-Za-z0-9])(?:M\.[A-Z0-9]{1,12}[._-][A-Za-z0-9._~+/=!*$-]{20,}?|1\/\/0[A-Za-z0-9_.*!$-]{20,}?|eyJ[A-Za-z0-9_-]{6,}\.eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}?)(?=(?:\s|[|｜;；,，\t\r\n]|([-_=|:;/#~*+—])\1{2,}|$))/g;
+
       function splitProtectedText(text, splitter, { unquoteCsv = false } = {}) {
         const placeholders = [];
-        const masked = text.replace(/otpauth:\/\/[^\s|｜;；\t\r\n]+?(?=(?:\s|[|｜;；\t\r\n]|([-_=|:;/#~*+—])\1{2,}|$))/gi, (m) => {
-          const key = `\u0000OTP${placeholders.length}\u0000`;
+        const mask = (m) => {
+          const key = `\u0000URI${placeholders.length}\u0000`;
           placeholders.push(m);
           return key;
-        });
+        };
+        const masked = text
+          .replace(PROTECTED_URI_RE, mask)
+          .replace(PROTECTED_TOKEN_RE, mask);
         const parts = masked.split(splitter).map((part) => {
-          let val = part.replace(/\u0000OTP(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)]).trim();
+          let val = part.replace(/\u0000URI(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)]).trim();
           if (unquoteCsv && val.length >= 2 && val.startsWith('"') && val.endsWith('"')) {
             val = val.slice(1, -1).replace(/""/g, '"').trim();
           }
@@ -18703,23 +18904,57 @@ var qrcode = function() {
         return parts;
       }
 
-      function mapDelimitedParts(parts, { strict = false, allowTwoPart = false } = {}) {
+      function splitSingleLineLabeledPairs(text) {
+        const placeholders = [];
+        const masked = text.replace(/(?:otpauth|https?):\/\/\S+/gi, (m) => {
+          const key = `\u0000URI${placeholders.length}\u0000`;
+          placeholders.push(m);
+          return key;
+        });
+        const rawParts = masked.split(INLINE_LABEL_BOUNDARY_RE).map((part) =>
+          part.replace(/\u0000URI(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)]).trim()
+        ).filter(Boolean);
+        return rawParts.length >= 2 ? rawParts : null;
+      }
+
+      function mapDelimitedParts(parts, { strict = false, allowTwoPart = false, allowEmptyMiddle = false } = {}) {
         if (parts.length < 2) return null;
-        if (parts.some((p) => !p)) return null;
+        if (!allowEmptyMiddle && parts.some((p) => !p)) return null;
+        if (allowEmptyMiddle) {
+          const nonEmptyCount = parts.filter(Boolean).length;
+          if (nonEmptyCount < 2 || !parts[0]) return null;
+        }
         if (FIELD_LABEL_ONLY_RE.test(parts[0])) return null;
 
-        const buildResult = ({ issuer = '', account = '', password = '', secretMatch, noteParts = [], ambiguous = false }) => {
+        const buildResult = ({ issuer = '', account = '', password = '', secretMatch, refreshToken = '', group = '', noteParts = [], ambiguous = false }) => {
           const otp = secretMatch.otpauth;
-          const cleanIssuer = issuer ? stripFieldLabel(issuer, ISSUER_LABEL_RE) : (otp?.issuer || '');
+          let cleanIssuer = issuer ? cleanIssuerToken(issuer) : (otp?.issuer || '');
           const cleanAccount = account ? stripFieldLabel(account, ACCOUNT_LABEL_RE) : (otp?.account || '');
           const cleanPassword = password ? stripFieldLabel(password, PASSWORD_LABEL_RE) : '';
+          const cleanRefreshToken = refreshToken ? stripFieldLabel(refreshToken, REFRESH_TOKEN_LABEL_RE) : '';
+          const cleanGroup = group ? stripFieldLabel(group, GROUP_LABEL_RE) : '';
+          const cleanedNotes = [];
+          for (const rawNote of noteParts) {
+            const s = String(rawNote || '').trim();
+            if (!s) continue;
+            if (!cleanIssuer && isLikelyUrl(s)) {
+              const fromUrl = extractIssuerFromUrl(s);
+              if (fromUrl) {
+                cleanIssuer = fromUrl.issuer;
+                if (fromUrl.isBareHomepage) continue;
+              }
+            }
+            cleanedNotes.push(NOTE_LABEL_RE.test(s) ? stripFieldLabel(s, NOTE_LABEL_RE) : s);
+          }
           if (!cleanAccount) return null;
           return {
             issuer: cleanIssuer,
             account: cleanAccount,
             password: cleanPassword,
             secret: secretMatch.secret,
-            note: noteParts.map((s) => String(s || '').trim()).filter(Boolean).join(' · '),
+            refreshToken: cleanRefreshToken,
+            group: cleanGroup,
+            note: cleanedNotes.filter(Boolean).join(' · '),
             algorithm: otp?.algorithm || 'SHA1',
             digits: otp?.digits || 6,
             period: otp?.period || 30,
@@ -18727,47 +18962,107 @@ var qrcode = function() {
           };
         };
 
-        // Any part with an explicit non-secret field label: map labeled parts directly to their fields
-        const hasNonSecretLabel = parts.some((p) => ISSUER_LABEL_RE.test(p) || ACCOUNT_LABEL_RE.test(p) || PASSWORD_LABEL_RE.test(p));
-        if (hasNonSecretLabel) {
+        // Any part with an explicit field label: map labeled parts directly to their fields
+        const nonEmptyParts = parts.filter(Boolean);
+        const hasExplicitLabel = nonEmptyParts.some((p) =>
+          ISSUER_LABEL_RE.test(p) ||
+          ACCOUNT_LABEL_RE.test(p) ||
+          PASSWORD_LABEL_RE.test(p) ||
+          REFRESH_TOKEN_LABEL_RE.test(p) ||
+          NOTE_LABEL_RE.test(p) ||
+          GROUP_LABEL_RE.test(p)
+        );
+        if (hasExplicitLabel) {
           let issuer = '';
           let account = '';
           let password = '';
+          let refreshToken = '';
+          let group = '';
           let secretMatch = null;
+          const explicitNotes = [];
           const unlabeled = [];
-          for (const part of parts) {
+          for (const part of nonEmptyParts) {
             if (!issuer && ISSUER_LABEL_RE.test(part)) issuer = part;
             else if (!account && ACCOUNT_LABEL_RE.test(part)) account = part;
             else if (!password && PASSWORD_LABEL_RE.test(part)) password = part;
+            else if (!refreshToken && REFRESH_TOKEN_LABEL_RE.test(part)) refreshToken = part;
+            else if (!group && GROUP_LABEL_RE.test(part)) group = part;
+            else if (NOTE_LABEL_RE.test(part)) explicitNotes.push(part);
             else if (!secretMatch && SECRET_LABEL_RE.test(part)) {
               const m = extractSecretFromToken(part, { minLen: strict ? 10 : 8 });
               if (m) secretMatch = m;
-              else unlabeled.push(part);
+              else {
+                const strippedVal = stripFieldLabel(part, SECRET_LABEL_RE);
+                if (!refreshToken && isLikelyRefreshToken(strippedVal, { afterSecret: true })) {
+                  refreshToken = strippedVal;
+                } else {
+                  unlabeled.push(part);
+                }
+              }
             } else {
               unlabeled.push(part);
             }
           }
           if (!secretMatch) {
-            for (let i = unlabeled.length - 1; i >= 0; i--) {
+            const secretCandidates = [];
+            for (let i = 0; i < unlabeled.length; i++) {
               const m = extractSecretFromToken(unlabeled[i], { minLen: strict ? 10 : 8 });
               if (m && (!strict || isStrongSecretMatch(m))) {
-                secretMatch = m;
-                unlabeled.splice(i, 1);
-                break;
+                secretCandidates.push({ idx: i, match: m, strong: isStrongSecretMatch(m) });
               }
+            }
+            if (secretCandidates.length) {
+              secretCandidates.sort((a, b) => scoreSecretCandidate(b, unlabeled.length) - scoreSecretCandidate(a, unlabeled.length));
+              const best = secretCandidates[0];
+              secretMatch = best.match;
+              unlabeled.splice(best.idx, 1);
             }
           }
           if (secretMatch && (!strict || isStrongSecretMatch(secretMatch))) {
-            if (!account && !secretMatch.otpauth?.account && unlabeled.length) {
-              account = unlabeled.shift();
+            // Classify remaining unlabeled tokens cleanly before falling back to notes
+            for (let i = unlabeled.length - 1; i >= 0; i--) {
+              if (!refreshToken && isLikelyRefreshToken(unlabeled[i], { afterSecret: true })) {
+                refreshToken = unlabeled[i];
+                unlabeled.splice(i, 1);
+              }
             }
-            const res = buildResult({ issuer, account, password, secretMatch, noteParts: unlabeled });
+            if (!issuer) {
+              const pIdx = unlabeled.findIndex((p) => isExactPlatformName(p) || isLikelyUrl(p));
+              if (pIdx !== -1) {
+                const candidate = unlabeled[pIdx];
+                if (isExactPlatformName(candidate) || extractIssuerFromUrl(candidate)?.isBareHomepage) {
+                  issuer = candidate;
+                  unlabeled.splice(pIdx, 1);
+                }
+              }
+            }
+            if (!account && !secretMatch.otpauth?.account && unlabeled.length) {
+              const eIdx = unlabeled.findIndex((p) => isLikelyEmail(p));
+              account = unlabeled.splice(eIdx !== -1 ? eIdx : 0, 1)[0];
+            }
+            if (!password && unlabeled.length) {
+              const pwdIdx = unlabeled.findIndex((p) => !isLikelyEmail(p) && !isUuid(p) && !isLikelyUrl(p) && !/\s/.test(p));
+              if (pwdIdx !== -1) {
+                password = unlabeled.splice(pwdIdx, 1)[0];
+              }
+            }
+            const res = buildResult({
+              issuer,
+              account,
+              password,
+              secretMatch,
+              refreshToken,
+              group,
+              noteParts: [...unlabeled, ...explicitNotes],
+            });
             if (res) return res;
           }
           return null;
         }
 
-        if (parts.length === 2) {
+        const hasEmptyParts = parts.some((p) => !p);
+
+        if (!hasEmptyParts && parts.length === 2) {
           if (!allowTwoPart) return null;
           if (SECRET_LABEL_ONLY_RE.test(parts[0])) return null;
           const sMatch = extractSecretFromToken(parts[1], { minLen: 10 });
@@ -18775,42 +19070,129 @@ var qrcode = function() {
           return buildResult({ account: parts[0], secretMatch: sMatch });
         }
 
-        if (parts.length === 3) {
-          const sMatch = extractSecretFromToken(parts[2], { minLen: strict ? 10 : 8 });
-          if (!sMatch) return null;
-          if (strict && !isStrongSecretMatch(sMatch)) return null;
-          return buildResult({ account: parts[0], password: parts[1], secretMatch: sMatch });
+        if (!hasEmptyParts && parts.length === 3) {
+          const s2 = extractSecretFromToken(parts[2], { minLen: strict ? 10 : 8 });
+          if (s2 && (!strict || isStrongSecretMatch(s2))) {
+            if ((isExactPlatformName(parts[0]) || isLikelyUrl(parts[0])) && isLikelyEmail(parts[1])) {
+              return buildResult({ issuer: parts[0], account: parts[1], password: '', secretMatch: s2 });
+            }
+            return buildResult({ account: parts[0], password: parts[1], secretMatch: s2 });
+          }
+          // 3 parts where secret is in slot 1: account---secret---refreshToken / account---secret---note
+          const s1 = extractSecretFromToken(parts[1], { minLen: 10 });
+          if (isStrongSecretMatch(s1)) {
+            if (isLikelyRefreshToken(parts[2], { afterSecret: true })) {
+              return buildResult({ account: parts[0], secretMatch: s1, refreshToken: parts[2] });
+            }
+            return buildResult({ account: parts[0], secretMatch: s1, noteParts: [parts[2]] });
+          }
+          return null;
         }
 
-        // 4 or more parts: find the secret field (index >= 2)
+        // 4 or more parts (or 3+ parts with allowed empty columns): find the best secret candidate across indices 1..length-1
         const candidates = [];
-        for (let i = 2; i < parts.length; i++) {
-          const m = extractSecretFromToken(parts[i], { minLen: 8 });
-          if (m) candidates.push({ idx: i, match: m, strong: isStrongSecretMatch(m) });
+        for (let i = 1; i < parts.length; i++) {
+          if (!parts[i]) continue;
+          const m = extractSecretFromToken(parts[i], { minLen: i === 1 ? 10 : 8 });
+          if (m && (i >= 2 || isStrongSecretMatch(m))) {
+            candidates.push({ idx: i, match: m, strong: isStrongSecretMatch(m) });
+          }
         }
         if (!candidates.length) return null;
-        const chosen =
-          candidates.find((c) => c.match.isOtpAuth) ||
-          candidates.find((c) => c.match.hadLabel) ||
-          [...candidates].reverse().find((c) => c.strong) ||
-          (!strict ? candidates[candidates.length - 1] : null);
-        if (!chosen) return null;
+        candidates.sort((a, b) => scoreSecretCandidate(b, parts.length) - scoreSecretCandidate(a, parts.length));
+        const chosen = candidates[0];
+        if (strict && !chosen.strong) return null;
 
         const { idx: secretIdx, match: sMatch } = chosen;
-        if (parts.length === 4 && secretIdx === 3) {
-          if (isLikelyEmail(parts[0]) || isLikelyEmail(parts[2])) {
-            return buildResult({ account: parts[0], password: parts[1], secretMatch: sMatch, noteParts: [parts[2]] });
+        const before = parts.slice(0, secretIdx);
+        const after = parts.slice(secretIdx + 1).filter(Boolean);
+
+        let refreshToken = '';
+        const afterNotes = [];
+        for (const tok of after) {
+          if (!refreshToken && isLikelyRefreshToken(tok, { afterSecret: true })) {
+            refreshToken = tok;
+          } else {
+            afterNotes.push(tok);
           }
-          if (isExactPlatformName(parts[0]) || isLikelyEmail(parts[1])) {
-            return buildResult({ issuer: parts[0], account: parts[1], password: parts[2], secretMatch: sMatch });
-          }
-          return buildResult({ issuer: parts[0], account: parts[1], password: parts[2], secretMatch: sMatch, ambiguous: true });
         }
-        const extraNotes = [
-          ...parts.slice(2, secretIdx),
-          ...parts.slice(secretIdx + 1),
-        ];
-        return buildResult({ account: parts[0], password: parts[1], secretMatch: sMatch, noteParts: extraNotes });
+
+        // Handle optional empty password column before secret (e.g. GitHub|user@example.com||SECRET[||note])
+        if (before.some((p) => !p)) {
+          if (!allowEmptyMiddle) return null;
+          if (before.length === 3 && !before[2] && before[0] && before[1] && (isExactPlatformName(before[0]) || isLikelyUrl(before[0]) || isLikelyEmail(before[1]))) {
+            return buildResult({ issuer: before[0], account: before[1], password: '', secretMatch: sMatch, refreshToken, noteParts: afterNotes });
+          }
+          if (before.length === 2 && !before[1] && before[0]) {
+            return buildResult({ account: before[0], password: '', secretMatch: sMatch, refreshToken, noteParts: afterNotes });
+          }
+          return null;
+        }
+
+        if (before.length === 1) {
+          return buildResult({ account: before[0], secretMatch: sMatch, refreshToken, noteParts: afterNotes });
+        }
+
+        if (before.length === 2) {
+          if ((isExactPlatformName(before[0]) || isLikelyUrl(before[0])) && isLikelyEmail(before[1])) {
+            return buildResult({ issuer: before[0], account: before[1], password: '', secretMatch: sMatch, refreshToken, noteParts: afterNotes });
+          }
+          return buildResult({ account: before[0], password: before[1], secretMatch: sMatch, refreshToken, noteParts: afterNotes });
+        }
+
+        if (before.length === 3) {
+          const looksLikeIssuerAccountPwd = isExactPlatformName(before[0]) || isLikelyUrl(before[0]) || isLikelyEmail(before[1]);
+          if (!refreshToken) {
+            if (isKnownProviderRefreshToken(before[2])) {
+              return looksLikeIssuerAccountPwd && isLikelyEmail(before[1])
+                ? buildResult({ issuer: before[0], account: before[1], password: '', secretMatch: sMatch, refreshToken: before[2], noteParts: afterNotes })
+                : buildResult({ account: before[0], password: before[1], secretMatch: sMatch, refreshToken: before[2], noteParts: afterNotes });
+            }
+            if (!looksLikeIssuerAccountPwd && isLikelyRefreshToken(before[2], { afterSecret: true })) {
+              return buildResult({ account: before[0], password: before[1], secretMatch: sMatch, refreshToken: before[2], noteParts: afterNotes });
+            }
+          }
+          if (isLikelyEmail(before[0]) || isLikelyEmail(before[2])) {
+            return buildResult({ account: before[0], password: before[1], secretMatch: sMatch, refreshToken, noteParts: [before[2], ...afterNotes] });
+          }
+          if (looksLikeIssuerAccountPwd) {
+            return buildResult({ issuer: before[0], account: before[1], password: before[2], secretMatch: sMatch, refreshToken, noteParts: afterNotes });
+          }
+          return buildResult({
+            issuer: before[0],
+            account: before[1],
+            password: before[2],
+            secretMatch: sMatch,
+            refreshToken,
+            noteParts: afterNotes,
+            ambiguous: after.length === 0,
+          });
+        }
+
+        // before.length >= 4 (e.g. email---password---client_id---refresh_token---secret)
+        let issuer = '';
+        let account = before[0];
+        let password = before[1];
+        let middle = before.slice(2);
+        if ((isExactPlatformName(before[0]) || isLikelyUrl(before[0])) && isLikelyEmail(before[1])) {
+          issuer = before[0];
+          account = before[1];
+          password = before[2];
+          middle = before.slice(3);
+        }
+        const beforeNotes = [];
+        for (const tok of middle) {
+          if (!refreshToken && isLikelyRefreshToken(tok)) refreshToken = tok;
+          else beforeNotes.push(tok);
+        }
+        return buildResult({
+          issuer,
+          account,
+          password,
+          secretMatch: sMatch,
+          refreshToken,
+          noteParts: [...beforeNotes, ...afterNotes],
+        });
       }
 
       function parseDelimitedAccountText(raw) {
@@ -18818,19 +19200,21 @@ var qrcode = function() {
         if (!text) return null;
         if (/^(?:otpauth(?:-migration)?|https?):\/\//i.test(text)) return null;
 
-        // Multi-line single-account snippet (e.g. account\npassword\nsecret)
+        // Multi-line single-account snippet (e.g. account\npassword\nsecret[\nrefreshToken][\nnote])
         if (/[\r\n]/.test(text)) {
           const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
           const strongSecretLines = lines.filter((l) => isStrongSecretMatch(extractSecretFromToken(l))).length;
           if (strongSecretLines >= 2) return null;
-          if (lines.length >= 2 && lines.length <= 5) {
+          if (lines.length >= 2 && lines.length <= 8) {
             const multiRes = mapDelimitedParts(lines, { strict: false, allowTwoPart: true });
             if (multiRes) return multiRes;
           }
           return null;
         }
 
-        const maskedForScan = text.replace(/(?:otpauth|https?):\/\/\S+/gi, ' ');
+        const maskedForScan = text
+          .replace(PROTECTED_URI_RE, ' ')
+          .replace(PROTECTED_TOKEN_RE, ' ');
         const runCounts = new Map();
         for (const m of maskedForScan.matchAll(/([^\sA-Za-z0-9\u4e00-\u9fff])\1+/g)) {
           const tok = m[0];
@@ -18844,6 +19228,7 @@ var qrcode = function() {
           const aPref = preferredDelims.includes(a[0][0]) ? 1 : 0;
           const bPref = preferredDelims.includes(b[0][0]) ? 1 : 0;
           if (aPref !== bPref) return bPref - aPref;
+          if (b[1] !== a[1]) return b[1] - a[1];
           return b[0].length - a[0].length;
         });
 
@@ -18852,32 +19237,44 @@ var qrcode = function() {
           return new RegExp(`\\s*(?<!${ch})${escapeRegExp(tok)}(?!${ch})\\s*`);
         };
 
+        const longRepeated = repeatedTokens
+          .filter(([tok, count]) => count >= 2 && tok.length >= 3)
+          .map(([tok]) => ({ re: makeExactRunRegex(tok), unquoteCsv: false, allowEmptyMiddle: false }));
+        const shortRepeated = repeatedTokens
+          .filter(([tok, count]) => count >= 2 && tok.length === 2)
+          .map(([tok]) => ({ re: makeExactRunRegex(tok), unquoteCsv: false, allowEmptyMiddle: false }));
+
         const strongSplitters = [
-          ...repeatedTokens.filter(([, count]) => count >= 2).map(([tok]) => ({
-            re: makeExactRunRegex(tok),
-            unquoteCsv: false,
-          })),
-          { re: /\s*-{2,}\s*/, unquoteCsv: false },
-          { re: /\s*—+\s*/, unquoteCsv: false },
-          { re: /\s*(?:=>|->|→|⇒)\s*/, unquoteCsv: false },
-          { re: /\t+/, unquoteCsv: true },
-          { re: /\s*[|｜]+\s*/, unquoteCsv: false },
-          { re: /\s*[;；]\s*/, unquoteCsv: false },
-          { re: /\s+-\s+/, unquoteCsv: false },
-          { re: /\s+\/\s+/, unquoteCsv: false },
-          { re: /\s*[,，]\s*/, unquoteCsv: true },
-          { re: /\s*[:：]\s*/, unquoteCsv: false },
-          { re: /\s*\/\s*/, unquoteCsv: false },
-          { re: /\s*[·•]\s*/, unquoteCsv: false },
+          ...longRepeated,
+          { re: /\t+/, unquoteCsv: true, allowEmptyMiddle: true },
+          { re: /\s*[|｜]\s*/, unquoteCsv: false, allowEmptyMiddle: true },
+          ...shortRepeated,
+          { re: /\s*-{2,}\s*/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /\s*—+\s*/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /\s*(?:=>|->|→|⇒)\s*/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /\s*[;；]\s*/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /\s+-\s+/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /\s+\/\s+/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /\s*[,，]\s*/, unquoteCsv: true, allowEmptyMiddle: true },
+          { re: /\s*[:：]\s*/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /\s*\/\s*/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /\s*[·•]\s*/, unquoteCsv: false, allowEmptyMiddle: false },
         ];
 
         // Pass 1: 3+ fields using structured delimiters
         for (const spec of strongSplitters) {
           const parts = splitProtectedText(text, spec.re, { unquoteCsv: spec.unquoteCsv });
           if (parts.length >= 3) {
-            const res = mapDelimitedParts(parts, { strict: false, allowTwoPart: false });
+            const res = mapDelimitedParts(parts, { strict: false, allowTwoPart: false, allowEmptyMiddle: spec.allowEmptyMiddle });
             if (res) return res;
           }
+        }
+
+        // Pass 1.5: Single-line space-separated key: value pairs (e.g. "账号: a@b.com 密码: pw 密钥: SECRET")
+        const inlineLabeled = splitSingleLineLabeledPairs(text);
+        if (inlineLabeled && inlineLabeled.length >= 2) {
+          const res = mapDelimitedParts(inlineLabeled, { strict: false, allowTwoPart: true });
+          if (res) return res;
         }
 
         // Pass 2: 3+ fields using whitespace (strictly guarded against spaced Base32 keys)
@@ -19015,6 +19412,7 @@ var qrcode = function() {
         delimiter: '---',    // '---' | '----' | '|' | 'tab' | 'newline'
         includeIssuer: false,
         includeLabels: false,
+        includeRefreshToken: false,
         includeNote: false,
       });
       const ALLOWED_COPY_DELIMS = ['---', '----', '|', 'tab', 'newline'];
@@ -19028,6 +19426,7 @@ var qrcode = function() {
             delimiter: ALLOWED_COPY_DELIMS.includes(parsed.delimiter) ? parsed.delimiter : '---',
             includeIssuer: Boolean(parsed.includeIssuer),
             includeLabels: Boolean(parsed.includeLabels),
+            includeRefreshToken: Boolean(parsed.includeRefreshToken),
             includeNote: Boolean(parsed.includeNote),
           };
         } catch {
@@ -19055,6 +19454,7 @@ var qrcode = function() {
         parts.push(t('copyFmt.field.account'));
         parts.push(t('copyFmt.field.password'));
         parts.push(t(mode === 'secret' ? 'copyFmt.field.secret' : 'copyFmt.field.code'));
+        if (fmt.includeRefreshToken) parts.push(t('copyFmt.field.refreshToken'));
         if (fmt.includeNote) parts.push(t('copyFmt.field.note'));
         return parts.join(sep);
       }
@@ -19067,7 +19467,9 @@ var qrcode = function() {
         const pushField = (key, value) => {
           const v = String(value ?? '');
           if (!v) return;
-          const cleanVal = isMultiline ? v : v.replace(/\r?\n+/g, ' ').trim();
+          const cleanVal = isMultiline
+            ? v.replace(/\r?\n\s*\r?\n+/g, '\n').trim()
+            : v.replace(/\r?\n+/g, ' ').trim();
           if (!cleanVal) return;
           items.push({ key, label: t(`copyFmt.field.${key}`), value: cleanVal });
         };
@@ -19078,6 +19480,7 @@ var qrcode = function() {
         if (acc.password && acc.password.length > 0) pushField('password', acc.password);
         const twoFaVal = mode === 'secret' ? (acc.secret || '') : (liveCode || '');
         if (twoFaVal) pushField(mode === 'secret' ? 'secret' : 'code', twoFaVal);
+        if (fmt.includeRefreshToken && acc.refreshToken && acc.refreshToken.trim()) pushField('refreshToken', acc.refreshToken.trim());
         if (fmt.includeNote && acc.note && acc.note.trim()) pushField('note', acc.note.trim());
 
         const text = items
@@ -19105,6 +19508,8 @@ var qrcode = function() {
                 account: p.account || '',
                 password: '',
                 secret: p.secret,
+                refreshToken: '',
+                group: '',
                 note: '',
                 algorithm: p.algorithm || 'SHA1',
                 digits: p.digits || 6,
@@ -19123,6 +19528,8 @@ var qrcode = function() {
               account: d.account || '',
               password: d.password || '',
               secret: d.secret,
+              refreshToken: d.refreshToken || '',
+              group: d.group || '',
               note: d.note || '',
               algorithm: d.algorithm || 'SHA1',
               digits: d.digits || 6,
@@ -19138,6 +19545,8 @@ var qrcode = function() {
               account: '',
               password: '',
               secret: s.secret,
+              refreshToken: '',
+              group: '',
               note: '',
               algorithm: 'SHA1',
               digits: 6,
@@ -19149,17 +19558,18 @@ var qrcode = function() {
           return null;
         };
 
-        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        if (lines.length >= 2) {
-          const lineItems = lines.map(toItem).filter(Boolean);
-          if (lineItems.length >= 2) return lineItems;
-        }
+        // Check blank-line-separated multi-line account blocks BEFORE line-by-line so newline-delimited exports round-trip intact
         if (/\r?\n\s*\r?\n/.test(text)) {
           const blocks = text.split(/\r?\n\s*\r?\n+/).map((b) => b.trim()).filter(Boolean);
           if (blocks.length >= 2) {
             const blockItems = blocks.map(toItem).filter(Boolean);
             if (blockItems.length >= 2) return blockItems;
           }
+        }
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length >= 2) {
+          const lineItems = lines.map(toItem).filter(Boolean);
+          if (lineItems.length >= 2) return lineItems;
         }
         return [];
       }
@@ -19203,6 +19613,7 @@ var qrcode = function() {
         copiedStates: new Map(), // id -> timeoutId
         expandedNotes: new Set(),
         revealedPasswords: new Set(),
+        revealedTokens: new Set(),
         pendingMigrationItems: [],
         pendingImportData: null,
         currentQrUri: '',
@@ -19725,7 +20136,7 @@ var qrcode = function() {
       function validateAccount(value, index) {
         if (!value || typeof value !== 'object' || Array.isArray(value)) throw new VaultDataError(t('err.accNotObject'));
         if (typeof value.secret !== 'string' || !isValidBase32(value.secret)) throw new VaultDataError(t('err.accSecretInvalid'));
-        for (const field of ['issuer', 'account', 'password', 'note', 'group', 'icon', 'color', 'id']) {
+        for (const field of ['issuer', 'account', 'password', 'refreshToken', 'note', 'group', 'icon', 'color', 'id']) {
           if (value[field] !== undefined && value[field] !== null && typeof value[field] !== 'string') throw new VaultDataError(t('err.accFieldString', { field }));
         }
         const algorithm = value.algorithm === undefined ? 'SHA1' : value.algorithm;
@@ -19740,7 +20151,7 @@ var qrcode = function() {
         for (const field of ['pinned', 'isDemo']) {
           if (value[field] !== undefined && typeof value[field] !== 'boolean') throw new VaultDataError(t('err.accFieldBool', { field }));
         }
-        return { ...value, id: value.id || uid(), secret: normalizeBase32(value.secret), algorithm, digits, period,
+        const normalized = { ...value, id: value.id || uid(), secret: normalizeBase32(value.secret), algorithm, digits, period,
           issuer: (typeof value.issuer === 'string' && value.issuer.trim()) ? value.issuer.trim() : t('common.unnamed'),
           account: value.account || '',
           password: value.password || '',
@@ -19749,6 +20160,12 @@ var qrcode = function() {
           icon: value.icon || 'auto',
           color: value.color || 'auto',
           order: value.order === undefined ? index : value.order };
+        if (typeof value.refreshToken === 'string' && value.refreshToken.trim()) {
+          normalized.refreshToken = value.refreshToken.trim();
+        } else {
+          delete normalized.refreshToken;
+        }
+        return normalized;
       }
       function validateEnvelope(value) {
         if (!value || value.version !== 1 || value.encrypted !== true || value.kdf !== 'PBKDF2-SHA256') throw new VaultDataError(t('err.envFormat'));
@@ -19959,6 +20376,7 @@ var qrcode = function() {
         $('masterPwdForm').reset();
         resetPasswordToggle($('toggleAccPwdBtn'), $('accPassword'));
         resetPasswordToggle($('toggleAccSecretBtn'), $('accSecret'));
+        resetPasswordToggle($('toggleAccRefreshTokenBtn'), $('accRefreshToken'));
         resetPasswordToggle($('toggleExportPwdBtn'), $('exportPwdInput'));
         resetPasswordToggle($('toggleImportPwdBtn'), $('importPwdInput'));
         resetPasswordToggle($('toggleCurrentMasterPwdBtn'), $('currentMasterPwd'));
@@ -19967,7 +20385,7 @@ var qrcode = function() {
         appState.locked = true;
         appState.accounts = [];
         appState.sessionKeyBytes = null;
-        appState.revealedPasswords.clear();
+        hideAllRevealedSecrets();
         $('appRoot').setAttribute('inert', '');
         renderAll();
         $('unlockForm').reset();
@@ -20176,9 +20594,11 @@ var qrcode = function() {
         return btn;
       }
 
-      // 显示出来的登录密码：30 秒后，或页面切到后台时，自动重新隐藏
+      // 显示出来的登录密码与刷新令牌：30 秒后，或页面切到后台时，自动重新隐藏
       const pwdRevealSync = new Map();
       const pwdRevealTimers = new Map();
+      const tokenRevealSync = new Map();
+      const tokenRevealTimers = new Map();
       function hideRevealedPassword(id) {
         clearTimeout(pwdRevealTimers.get(id));
         pwdRevealTimers.delete(id);
@@ -20190,9 +20610,30 @@ var qrcode = function() {
         pwdRevealTimers.delete(id);
         if (appState.revealedPasswords.has(id)) pwdRevealTimers.set(id, setTimeout(() => hideRevealedPassword(id), 30_000));
       }
-      function hideAllRevealedPasswords() {
-        [...appState.revealedPasswords].forEach(hideRevealedPassword);
+      function hideRevealedToken(id) {
+        clearTimeout(tokenRevealTimers.get(id));
+        tokenRevealTimers.delete(id);
+        if (!appState.revealedTokens.delete(id)) return;
+        tokenRevealSync.get(id)?.();
       }
+      function scheduleTokenRevealHide(id) {
+        clearTimeout(tokenRevealTimers.get(id));
+        tokenRevealTimers.delete(id);
+        if (appState.revealedTokens.has(id)) tokenRevealTimers.set(id, setTimeout(() => hideRevealedToken(id), 30_000));
+      }
+      function hideAllRevealedSecrets() {
+        for (const timer of pwdRevealTimers.values()) clearTimeout(timer);
+        pwdRevealTimers.clear();
+        for (const timer of tokenRevealTimers.values()) clearTimeout(timer);
+        tokenRevealTimers.clear();
+        const pwdIds = [...appState.revealedPasswords];
+        const tokIds = [...appState.revealedTokens];
+        appState.revealedPasswords.clear();
+        appState.revealedTokens.clear();
+        pwdIds.forEach((id) => pwdRevealSync.get(id)?.());
+        tokIds.forEach((id) => tokenRevealSync.get(id)?.());
+      }
+      const hideAllRevealedPasswords = hideAllRevealedSecrets;
 
       function buildAccountCard(acc) {
         const li = document.createElement('li');
@@ -20320,7 +20761,7 @@ var qrcode = function() {
             const revealed = appState.revealedPasswords.has(acc.id);
             pwdText.className = `pwd-mask${revealed ? ' is-revealed' : ''}`;
             pwdText.textContent = revealed ? acc.password : '••••••••';
-            pwdValBtn.title = revealed ? acc.password : t('card.copyPwdTitle');
+            pwdValBtn.title = t('card.copyPwdTitle');
           };
           syncPwdMask();
           pwdValBtn.append(keyIco, pwdText);
@@ -20376,6 +20817,92 @@ var qrcode = function() {
           pwdActions.append(pwdToggleBtn, pwdCopyBtn);
           pwdRow.append(pwdValBtn, pwdActions);
           identityBlock.appendChild(pwdRow);
+        }
+
+        // Optional Saved Refresh Token Strip
+        if (acc.refreshToken && acc.refreshToken.trim()) {
+          const tokRow = document.createElement('div');
+          tokRow.className = 'password-row refresh-token-row';
+
+          const tokValBtn = document.createElement('button');
+          tokValBtn.type = 'button';
+          tokValBtn.className = 'pwd-value-btn token-value-btn';
+          tokValBtn.setAttribute('aria-label', t('card.copyTokenAria', { name: displayName }));
+          tokValBtn.title = t('card.copyTokenTitle');
+
+          const tokIco = svgIcon([
+            { tag: 'path', attrs: { d: 'M21 2v6h-6' } },
+            { tag: 'path', attrs: { d: 'M3 12a9 9 0 0 1 15-6.7L21 8' } },
+            { tag: 'path', attrs: { d: 'M3 22v-6h6' } },
+            { tag: 'path', attrs: { d: 'M21 12a9 9 0 0 1-15 6.7L3 16' } },
+          ], 12, 1.75);
+          tokIco.classList.add('pwd-key-ico');
+
+          const tokTag = document.createElement('span');
+          tokTag.className = 'token-tag';
+          tokTag.textContent = 'RT';
+
+          const tokText = document.createElement('span');
+          const syncTokMask = () => {
+            const revealed = appState.revealedTokens.has(acc.id);
+            tokText.className = `pwd-mask token-mask${revealed ? ' is-revealed' : ''}`;
+            tokText.textContent = revealed ? acc.refreshToken : '••••••••';
+            tokValBtn.title = t('card.copyTokenTitle');
+          };
+          syncTokMask();
+          tokValBtn.append(tokIco, tokTag, tokText);
+
+          const tokToggleBtn = document.createElement('button');
+          tokToggleBtn.type = 'button';
+          tokToggleBtn.className = 'icon-btn token-toggle-btn';
+          const syncTokToggleBtn = () => {
+            const revealed = appState.revealedTokens.has(acc.id);
+            tokToggleBtn.setAttribute('aria-pressed', String(revealed));
+            tokToggleBtn.setAttribute('aria-label', t(revealed ? 'card.hideTokenAria' : 'card.showTokenAria', { name: displayName }));
+            tokToggleBtn.title = t(revealed ? 'card.hideTokenTitle' : 'card.showTokenTitle');
+            tokToggleBtn.replaceChildren(svgIcon(revealed ? eyeHideSpec() : eyeShowSpec(), 13, 1.75));
+          };
+          syncTokToggleBtn();
+          tokenRevealSync.set(acc.id, () => { syncTokMask(); syncTokToggleBtn(); });
+          tokToggleBtn.addEventListener('click', () => {
+            if (appState.revealedTokens.has(acc.id)) appState.revealedTokens.delete(acc.id);
+            else appState.revealedTokens.add(acc.id);
+            syncTokMask();
+            syncTokToggleBtn();
+            scheduleTokenRevealHide(acc.id);
+          });
+
+          const tokCopyBtn = document.createElement('button');
+          tokCopyBtn.type = 'button';
+          tokCopyBtn.className = 'icon-btn token-copy-btn';
+          tokCopyBtn.setAttribute('aria-label', t('card.copyTokenBtnAria', { name: displayName }));
+          tokCopyBtn.title = t('card.copyTokenBtnTitle');
+          tokCopyBtn.replaceChildren(svgIcon(copyIcoSpec(), 13, 1.75));
+
+          let tokCopyTimer = null;
+          const doCopyTok = async () => {
+            const ok = await copyText(acc.refreshToken);
+            if (!ok) {
+              showManualCopy(acc.refreshToken, t('manualCopy.genericDesc'));
+              return;
+            }
+            tokRow.classList.add('is-copied');
+            tokCopyBtn.replaceChildren(svgIcon(checkIcoSpec(), 13, 2));
+            showToast(t('card.copiedToken', { name: displayName }));
+            clearTimeout(tokCopyTimer);
+            tokCopyTimer = setTimeout(() => {
+              tokRow.classList.remove('is-copied');
+              tokCopyBtn.replaceChildren(svgIcon(copyIcoSpec(), 13, 1.75));
+            }, 1500);
+          };
+          tokValBtn.addEventListener('click', doCopyTok);
+          tokCopyBtn.addEventListener('click', doCopyTok);
+
+          const tokActions = document.createElement('div');
+          tokActions.className = 'pwd-actions';
+          tokActions.append(tokToggleBtn, tokCopyBtn);
+          tokRow.append(tokValBtn, tokActions);
+          identityBlock.appendChild(tokRow);
         }
 
         // Note Area (Only shown when acc.note is non-empty)
@@ -20658,6 +21185,8 @@ var qrcode = function() {
         const ok = await showConfirm({ title: t('delete.title'), message: t('delete.msg', { name: acc.issuer || t('common.accountFallback'), accPart: formatAccountParen(acc.account) }), okText: t('delete.ok'), isDanger: true });
         if (!ok || !mutable()) return;
         const index = appState.accounts.findIndex(a => a.id === acc.id);
+        hideRevealedPassword(acc.id);
+        hideRevealedToken(acc.id);
         appState.accounts = appState.accounts.filter(a => a.id !== acc.id);
         const saved = await saveVault();
         if (!saved) showToast(t('delete.unsavedToast'));
@@ -20802,6 +21331,7 @@ var qrcode = function() {
         const emptyEl = $('emptyState');
         appState.cardNodes.clear();
         pwdRevealSync.clear();
+        tokenRevealSync.clear();
 
         if (appState.locked || appState.storageState === 'read-error') {
           $('demoBanner').hidden = true;
@@ -21066,7 +21596,7 @@ var qrcode = function() {
         form.reset();
         setErrorBox($('accountSaveError'), '');
         setInlineAlert($('accountInlineStatus'), '');
-        $('supplementDetails').open = Boolean(focusNote || acc?.note || acc?.group || acc?.pinned);
+        $('supplementDetails').open = Boolean(focusNote || acc?.refreshToken || acc?.note || acc?.group || acc?.pinned);
         form.querySelector('.adv-details:not(#supplementDetails)').open = false;
         $('qrParseMsg').classList.remove('is-visible');
         $('qrParseMsg').textContent = '';
@@ -21079,6 +21609,7 @@ var qrcode = function() {
           $('accName').value = acc.account || '';
           $('accPassword').value = acc.password || '';
           $('accSecret').value = acc.secret || '';
+          $('accRefreshToken').value = acc.refreshToken || '';
           $('accNote').value = acc.note || '';
           $('accGroup').value = acc.group || '';
           $('accPinned').checked = Boolean(acc.pinned);
@@ -21096,9 +21627,10 @@ var qrcode = function() {
           appState.selectedIcon = 'auto';
         }
 
-        // Reset password & secret visibility to masked
+        // Reset password, secret & refresh token visibility to masked
         resetPasswordToggle($('toggleAccPwdBtn'), $('accPassword'));
         resetPasswordToggle($('toggleAccSecretBtn'), $('accSecret'));
+        resetPasswordToggle($('toggleAccRefreshTokenBtn'), $('accRefreshToken'));
 
         // Clear validation visuals
         [...form.elements].forEach((el) => {
@@ -21142,6 +21674,7 @@ var qrcode = function() {
         $('accIssuer').value = '';
         $('accName').value = '';
         $('accPassword').value = '';
+        $('accRefreshToken').value = '';
         $('accNote').value = '';
         $('accGroup').value = '';
         $('accPinned').checked = false;
@@ -21154,6 +21687,7 @@ var qrcode = function() {
         setInlineAlert($('accountInlineStatus'), '');
         resetPasswordToggle($('toggleAccPwdBtn'), $('accPassword'));
         resetPasswordToggle($('toggleAccSecretBtn'), $('accSecret'));
+        resetPasswordToggle($('toggleAccRefreshTokenBtn'), $('accRefreshToken'));
         [$('accIssuer'), $('accSecret'), $('accPeriod')].forEach((el) => {
           el.classList.remove('user-invalid-fallback');
           el.setCustomValidity('');
@@ -21215,11 +21749,15 @@ var qrcode = function() {
           $('accName').value = delimited.account || '';
           $('accPassword').value = delimited.password || '';
           $('accSecret').value = delimited.secret;
+          $('accRefreshToken').value = delimited.refreshToken || '';
+          $('accGroup').value = delimited.group || '';
           $('accAlgo').value = delimited.algorithm || 'SHA1';
           $('accDigits').value = String(delimited.digits || 6);
           $('accPeriod').value = String(delimited.period || 30);
           if (delimited.note) {
             $('accNote').value = delimited.note;
+          }
+          if (delimited.refreshToken || delimited.note || delimited.group) {
             $('supplementDetails').open = true;
           }
           appState.selectedIcon = 'auto';
@@ -21237,6 +21775,8 @@ var qrcode = function() {
             if (delimited.account) importedFields.push(t('account.import.fieldAccount'));
             if (delimited.password) importedFields.push(t('account.import.fieldPassword'));
             importedFields.push(t('account.import.fieldSecret'));
+            if (delimited.refreshToken) importedFields.push(t('account.import.fieldRefreshToken'));
+            if (delimited.group) importedFields.push(t('account.import.fieldGroup'));
             if (delimited.note) importedFields.push(t('account.import.fieldNote'));
             const lastField = importedFields.pop();
             const isEn = getActiveLocale() === 'en';
@@ -21258,7 +21798,7 @@ var qrcode = function() {
         const looksLikeProse =
           wsTokens.length >= 2 &&
           !/[2-7]/.test(text) &&
-          text === text.toLowerCase() &&
+          text !== text.toUpperCase() &&
           new Set(wsTokens.map((t) => t.length)).size > 1;
         if (!looksLikeProse && (singleSecret || isValidBase32(text))) {
           if (!$('accountDialog').open) openAccountDialog(null);
@@ -21337,6 +21877,12 @@ var qrcode = function() {
             pwdTag.className = 'migration-pwd-badge';
             pwdTag.textContent = t('migration.hasPwdTag');
             nameLine.appendChild(pwdTag);
+          }
+          if (item.refreshToken) {
+            const tokTag = document.createElement('span');
+            tokTag.className = 'migration-pwd-badge migration-token-badge';
+            tokTag.textContent = t('migration.hasTokenTag');
+            nameLine.appendChild(tokTag);
           }
           info.appendChild(nameLine);
           if (item.account) {
@@ -21744,22 +22290,24 @@ var qrcode = function() {
         if (parseDelimitedAccountText(text)) return true;
         // 纯字母的短文字（比如一个英文单词）和密钥分不出来：只有像真密钥的才自动跳，
         // 即 16 位以上，或 10 位以上且含数字 2–7。其他内容停在第一步，按回车仍可继续。
+        if (isProseLikeBase32FalsePositive(text, false)) return false;
         const clean = normalizeBase32(text);
         return isValidBase32(text) && (clean.length >= 16 || (clean.length >= 10 && /[2-7]/.test(clean)));
       }
       // 一次粘贴了好几个账号（每行一个，或空行分隔的多行块）时返回个数；单个账号分行写（账号、密码、密钥各一行）返回 0
       function countAccountLines(text) {
-        const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        if (lines.length < 2) return 0;
-        const hits = lines.filter((l) => /^otpauth:\/\//i.test(l) || parseDelimitedAccountText(l) || isStrongSecretMatch(extractSecretFromToken(l))).length;
-        if (hits >= 2) return hits;
-        if (/\r?\n\s*\r?\n/.test(text)) {
-          const blocks = String(text || '').split(/\r?\n\s*\r?\n+/).map((b) => b.trim()).filter(Boolean);
+        const raw = String(text || '');
+        if (/\r?\n\s*\r?\n/.test(raw)) {
+          const blocks = raw.split(/\r?\n\s*\r?\n+/).map((b) => b.trim()).filter(Boolean);
           if (blocks.length >= 2) {
             const blockHits = blocks.filter((b) => /^otpauth:\/\//i.test(b) || parseDelimitedAccountText(b)).length;
             if (blockHits >= 2) return blockHits;
           }
         }
+        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length < 2) return 0;
+        const hits = lines.filter((l) => /^otpauth:\/\//i.test(l) || parseDelimitedAccountText(l) || isStrongSecretMatch(extractSecretFromToken(l))).length;
+        if (hits >= 2) return hits;
         return 0;
       }
       function clearBatchTextBanner() {
@@ -21862,6 +22410,7 @@ var qrcode = function() {
 
       bindPasswordToggle($('toggleAccPwdBtn'), $('accPassword'));
       bindPasswordToggle($('toggleAccSecretBtn'), $('accSecret'));
+      bindPasswordToggle($('toggleAccRefreshTokenBtn'), $('accRefreshToken'));
       bindPasswordToggle($('toggleExportPwdBtn'), $('exportPwdInput'));
       bindPasswordToggle($('toggleImportPwdBtn'), $('importPwdInput'));
       bindPasswordToggle($('toggleCurrentMasterPwdBtn'), $('currentMasterPwd'));
@@ -21930,6 +22479,7 @@ var qrcode = function() {
         const cleanSecret = normalizeBase32(secretEl.value);
         const periodVal = Math.min(300, Math.max(5, Number(periodEl.value) || 30));
         const prevAcc = appState.editingId ? appState.accounts.find((a) => a.id === appState.editingId) : null;
+        const refreshTokenVal = $('accRefreshToken').value.trim();
         const record = {
           ...prevAcc,
           id: appState.editingId || uid(),
@@ -21950,6 +22500,8 @@ var qrcode = function() {
           createdAt: now,
           updatedAt: now,
         };
+        if (refreshTokenVal) record.refreshToken = refreshTokenVal;
+        else delete record.refreshToken;
 
         const duplicate = appState.accounts.find(a => a.id !== record.id && tokenIdentity(a) === tokenIdentity(record));
         if (duplicate) {
@@ -21979,7 +22531,7 @@ var qrcode = function() {
         $('accountDialog').close('save');
         renderAll();
         let savedMsg = firstRealAccount ? t('account.savedFirst') : t('account.saved');
-        if (record.password && !appState.encryptedMode && !readPreference('PWD_HINT')) {
+        if ((record.password || record.refreshToken) && !appState.encryptedMode && !readPreference('PWD_HINT')) {
           savedMsg = t('account.savedPwdHint');
           writePreference('PWD_HINT', '1');
         }
@@ -22023,8 +22575,9 @@ var qrcode = function() {
             account: item.account,
             password: item.password || '',
             secret: item.secret,
+            ...(item.refreshToken && item.refreshToken.trim() ? { refreshToken: item.refreshToken.trim() } : {}),
             note: item.note || '',
-            group: defaultGrp,
+            group: defaultGrp || item.group || '',
             pinned: false,
             algorithm: item.algorithm,
             digits: item.digits,
@@ -22392,6 +22945,7 @@ var qrcode = function() {
         });
         if ($('copyFmtIssuer')) $('copyFmtIssuer').checked = Boolean(fmt.includeIssuer);
         if ($('copyFmtLabels')) $('copyFmtLabels').checked = Boolean(fmt.includeLabels);
+        if ($('copyFmtRefreshToken')) $('copyFmtRefreshToken').checked = Boolean(fmt.includeRefreshToken);
         if ($('copyFmtNote')) $('copyFmtNote').checked = Boolean(fmt.includeNote);
         if ($('copyFmtPreviewVal')) {
           const sample = {
@@ -22399,6 +22953,7 @@ var qrcode = function() {
             account: 'alice@example.com',
             password: 'MyS3cret!',
             secret: 'JBSWY3DPEHPK3PXP',
+            refreshToken: t('copyFmt.sampleRefreshToken'),
             note: t('copyFmt.sampleNote'),
           };
           $('copyFmtPreviewVal').textContent = formatAccountCombo(sample, fmt, { liveCode: '913632' }).text;
@@ -22424,6 +22979,7 @@ var qrcode = function() {
       });
       $('copyFmtIssuer').addEventListener('change', (e) => updateCopyFmt({ includeIssuer: e.target.checked }));
       $('copyFmtLabels').addEventListener('change', (e) => updateCopyFmt({ includeLabels: e.target.checked }));
+      $('copyFmtRefreshToken').addEventListener('change', (e) => updateCopyFmt({ includeRefreshToken: e.target.checked }));
       $('copyFmtNote').addEventListener('change', (e) => updateCopyFmt({ includeNote: e.target.checked }));
       syncCopyFmtUi();
 
@@ -22571,7 +23127,7 @@ var qrcode = function() {
         appState.lastExport = null;
         appState.contentRevision = null;
         appState.expandedNotes.clear();
-        appState.revealedPasswords.clear();
+        hideAllRevealedSecrets();
         clearUndo();
         if (!await saveVault({ encryption: null })) {
           $('settingsDialog').close('wiped');
