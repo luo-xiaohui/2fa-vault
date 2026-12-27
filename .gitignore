@@ -2,3 +2,5 @@
 Thumbs.db
 *.2favault.json
 2fa-vault-plain-*.json
+2fa-vault-list-*.txt
+2fa-vault-recovery.json

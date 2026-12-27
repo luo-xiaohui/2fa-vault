@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <script>
@@ -1294,11 +1295,72 @@
 
       .card-footer {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem;
+        gap: 0.32rem 0.6rem;
         margin-block-start: auto;
         padding-block-start: 0.05rem;
+      }
+
+      .card-footer.is-meta-only {
+        justify-content: flex-end;
+        padding-block-start: 0;
+        opacity: 0.86;
+      }
+
+      .card-added-time,
+      .list-added-time {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.26rem;
+        font-size: 0.71rem;
+        line-height: 1.35;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .card-added-time svg,
+      .list-added-time svg {
+        opacity: 0.72;
+        flex-shrink: 0;
+      }
+
+      .added-date-num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.01em;
+      }
+
+      .account-time-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 0.55rem;
+        padding: 0.48rem 0.65rem;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background-color: var(--surface-subtle);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .account-time-meta[hidden] {
+        display: none;
+      }
+
+      .account-time-meta svg {
+        opacity: 0.72;
+        flex-shrink: 0;
+      }
+
+      .account-time-meta time {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .account-time-sep {
+        opacity: 0.55;
       }
 
       .card-tags {
@@ -1440,6 +1502,8 @@
         font-size: 0.72rem;
         color: var(--text-muted);
         cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
         font-variant-numeric: tabular-nums;
         transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
       }
@@ -1479,6 +1543,21 @@
 
       .next-preview-btn.is-expiring .next-preview-code {
         color: var(--warn);
+      }
+
+      .next-preview-btn.is-copied {
+        border-color: color-mix(in srgb, var(--success) 40%, var(--border));
+        background-color: var(--success-soft);
+        color: var(--success);
+      }
+
+      .next-preview-btn.is-copied .expiry-dot {
+        background-color: var(--success);
+        opacity: 1;
+      }
+
+      .next-preview-btn.is-copied .next-preview-code {
+        color: var(--success);
       }
 
       /* Countdown Ring (38px crisp geometric arc) */
@@ -1591,7 +1670,7 @@
         background-color: transparent;
         padding: 0.62rem 1rem;
         display: grid;
-        grid-template-columns: minmax(240px, 0.95fr) minmax(180px, 1.45fr) auto auto;
+        grid-template-columns: minmax(300px, 1.25fr) minmax(140px, 1.15fr) auto auto;
         align-items: center;
         gap: 0.5rem 1.25rem;
       }
@@ -2931,6 +3010,10 @@
       @media (max-width: 374px) {
         .cards-list:not([data-view="list"]) .card-actions { grid-column: 1 / -1; }
       }
+      @media (min-width: 375px) and (max-width: 415px) {
+        .cards-list .card-actions { gap: 0.05rem; }
+        .cards-list .card-actions .icon-btn { inline-size: 38px; min-inline-size: 38px; }
+      }
       @media (max-width: 430px) {
         .card-actions { gap: 0.05rem; }
         .card-actions .icon-btn { min-inline-size: 40px; }
@@ -3163,13 +3246,45 @@
 
     @layer components {
       /* --- 列表视图：分组和非默认参数显示在平台名后面（卡片视图用底栏，这里隐藏） --- */
-      .list-meta { display: none; }
+      .list-meta,
+      .list-added-time { display: none; }
+      .cards-list[data-view="list"] .list-added-time {
+        display: inline-flex;
+        font-size: 0.7rem;
+        margin-block-start: 0.04rem;
+      }
       .cards-list[data-view="list"] .issuer-row { flex-wrap: nowrap; min-inline-size: 0; }
+      @media (min-width: 521px) {
+        .cards-list[data-view="list"] .issuer-name {
+          flex: 0 0 auto;
+          max-inline-size: 12.5rem;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+      @media (max-width: 520px) {
+        .cards-list[data-view="list"] .issuer-row { flex-wrap: wrap; row-gap: 0.15rem; }
+        .cards-list[data-view="list"] .list-added-time { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+      }
+      @media (max-width: 420px) {
+        .copyfmt-seg { display: flex; inline-size: 100%; }
+        .copyfmt-seg button { flex: 1 1 auto; }
+      }
+      .migration-item-info .is-warn { color: var(--warn); }
+      .qr-frame .field-hint { color: #383838; overflow-wrap: anywhere; }
+      #verifyBackupDetails .field { margin-block: 0.6rem; }
+      #verifyBackupDetails input, #copyQrComboBtn, .copyfmt-seg button {
+        max-inline-size: 100%; min-inline-size: 0; white-space: normal; overflow-wrap: anywhere;
+      }
+      #verifyBackupDetails, #backupTextSection, #verifyResult, .migration-item-info {
+        min-inline-size: 0; overflow-wrap: anywhere;
+      }
       .cards-list[data-view="list"] .list-meta {
         display: inline-block;
         flex: 0 1 auto;
         min-inline-size: 0;
-        max-inline-size: 50%;
+        max-inline-size: 65%;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -3562,6 +3677,7 @@
                 <option value="custom" data-i18n="sort.custom">置顶与自定义</option>
                 <option value="name" data-i18n="sort.name">名称 A–Z</option>
                 <option value="recent" data-i18n="sort.recent">最近更新</option>
+                <option value="added" data-i18n="sort.added">最新添加</option>
               </select>
               <svg class="select-chevron" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </div>
@@ -3865,6 +3981,7 @@
             </div>
           </div>
         </details>
+        <div id="accountCreatedMeta" class="account-time-meta" hidden></div>
       </div>
       </div>
       <p id="accountSaveError" class="error-msg form-save-error" role="status"></p>
@@ -3973,7 +4090,8 @@
           <span data-i18n="backup.export.legend">导出备份文件</span>
           <span id="backupSummary" class="section-status-pill"></span>
         </legend>
-        <p class="field-hint" data-i18n="backup.export.desc">包含全部验证码密钥、已保存的登录密码、分组和备注。建议定期导出保存到安全位置（如加密网盘或 U 盘），防止清理浏览器缓存导致丢失。</p>
+        <p id="vaultUsage" class="field-hint"></p>
+        <p class="field-hint" data-i18n="backup.export.desc"></p>
         <div class="field">
           <label for="exportPwdInput" data-i18n="backup.export.pwdLabel">备份加密密码（至少 8 位）</label>
           <div class="input-with-action">
@@ -3994,16 +4112,53 @@
         </div>
       </fieldset>
 
+      <details id="verifyBackupDetails" class="copyfmt-details">
+        <summary>
+          <span class="copyfmt-summary-left">
+            <span class="copyfmt-title" data-i18n="verify.title">备份只读校验</span>
+          </span>
+          <svg class="copyfmt-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="copyfmt-body">
+          <p class="field-hint" data-i18n="verify.file">选择 JSON 备份与当前保险库对比，校验不会写入数据。</p>
+          <div class="field">
+            <label for="verifyFile" data-i18n="backup.import.fileLabel">选择备份文件（.json / .2favault.json）</label>
+            <label id="verifyFilePicker" class="file-picker">
+              <input type="file" id="verifyFile" accept=".2favault.json,.json">
+              <span class="btn file-picker-btn" aria-hidden="true">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span data-i18n="backup.import.chooseBtn">选择文件</span>
+              </span>
+              <span class="file-picker-name" id="verifyFileName" data-i18n="backup.import.filePlaceholder">选择或拖拽备份文件</span>
+            </label>
+          </div>
+          <div class="field" id="verifyPwdWrap" hidden>
+            <label for="verifyPwd" data-i18n="backup.import.pwdLabel">此备份已加密，请输入备份密码</label>
+            <div class="input-with-action">
+              <input id="verifyPwd" type="password" autocomplete="off" class="input-control" data-i18n-placeholder="backup.import.pwdPlaceholder" placeholder="输入导出时设置的加密密码">
+              <button id="toggleVerifyPwdBtn" type="button" class="icon-btn input-pwd-toggle" aria-pressed="false" data-i18n-aria-label="backup.import.pwdToggleAria" aria-label="显示备份解密密码" title="显示">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn" id="verifyBtn" data-i18n="verify.action" disabled>校验并对比</button>
+          </div>
+          <p class="field-hint" role="status" id="verifyResult"></p>
+        </div>
+      </details>
+
       <fieldset id="backupTextSection" class="settings-group">
         <legend>
           <span data-i18n="backup.text.legend">批量文本清单</span>
           <span id="backupTextCountPill" class="section-status-pill"></span>
         </legend>
-        <p class="field-hint" data-i18n="backup.text.desc">按一行一条输出账号文本（沿用你在设置中选定的分隔符与字段选项），方便迁移交接或批量再导入。</p>
+        <p class="field-hint" data-i18n="backup.text.desc">选择导出内容。组合文本沿用设置中的分隔符和字段选项。</p>
         <div class="backup-text-controls">
           <div class="copyfmt-seg" role="radiogroup" data-i18n-aria-label="backup.text.modeAria" aria-label="批量文本 2FA 内容">
             <button type="button" role="radio" name="backupTextMode" data-backup-text-mode="secret" aria-checked="true" data-i18n="copyFmt.mode.secret">Base32 密钥</button>
             <button type="button" role="radio" name="backupTextMode" data-backup-text-mode="code" aria-checked="false" data-i18n="copyFmt.mode.code">当前验证码</button>
+            <button type="button" role="radio" name="backupTextMode" data-backup-text-mode="uri" aria-checked="false" data-i18n="backup.text.uri"></button>
           </div>
           <button id="openCopyFmtFromBackupBtn" type="button" class="backup-text-link" data-i18n="backup.text.editFmt">自定义格式 →</button>
         </div>
@@ -4058,6 +4213,7 @@
           <button id="runImportBtn" type="button" class="btn btn-primary" disabled data-i18n="backup.import.runBtn">开始恢复导入</button>
         </div>
         <div id="importPreview" class="import-preview" hidden>
+          <div id="importPlainWarning" class="inline-alert is-warn" hidden></div>
           <strong id="importSummary"></strong>
           <ul id="importRows"></ul>
           <label class="checkbox-row" id="allowPartialWrap" hidden>
@@ -16761,6 +16917,20 @@ var qrcode = function() {
       // ================= INTERNATIONALIZATION (zh-CN / en) =================
       const I18N = {
         'zh-CN': {
+          'verify.title': '备份只读校验',
+          'verify.file': '选择 JSON 备份与当前保险库对比，校验不会写入数据。',
+          'verify.action': '校验并对比',
+          'verify.stats': '备份账号 {backup} · 当前账号 {current} · 备份后新增 {added} · 凭据变更 {changed} · 无效条目 {invalid}',
+          'backup.usage': '本地保险库约 {kb} KB / 5 MB（估算）',
+          'backup.plainWarning': '恢复后本地仍为明文。建议在设置中开启主密码锁。',
+          'backup.text.uri': '标准 otpauth:// 链接',
+          'backup.text.uriDesc': '每行一条，含密钥及验证码参数，排除密码、刷新令牌和备注。',
+          'backup.text.uriConfirm': '将生成 {count} 条含明文密钥的链接。请妥善保管，使用后清理剪贴板或文件。',
+          'backup.text.params': '部分账号使用自定义验证码参数。请选择标准 otpauth:// 链接或 JSON 备份以保留完整参数。',
+          'qr.tooLong': '链接过长，无法生成二维码。请复制链接或组合文本。',
+          'migration.invalidText': '无法识别有效的账号或密钥',
+          'migration.review': '有歧义，请核对后勾选',
+          'undo.count': '可撤销 {count} 条',
           'common.closeWindow': '关闭窗口',
           'common.cancel': '取消',
           'common.confirm': '确认',
@@ -16808,6 +16978,7 @@ var qrcode = function() {
           'sort.custom': '置顶与自定义',
           'sort.name': '名称 A–Z',
           'sort.recent': '最近更新',
+          'sort.added': '最新添加',
           'view.aria': '视图模式',
           'view.grid': '卡片',
           'view.list': '列表',
@@ -16854,6 +17025,10 @@ var qrcode = function() {
           'undo.restored': '已恢复账号',
 
           'card.digitsShort': '{digits}位',
+          'card.addedPrefix': '添加于',
+          'card.addedFullTitle': '添加时间：{datetime}',
+          'account.meta.addedPrefix': '添加于',
+          'account.meta.updatedPrefix': '更新于',
           'card.copyAccountAria': '复制账号 {account}',
           'card.copyAccountTitle': '{account} · 点击复制',
           'card.copiedAccount': '已复制 {name} 账号',
@@ -16953,10 +17128,10 @@ var qrcode = function() {
           'account.import.emptyErr': '请选择二维码图片，或粘贴“账号---密码---密钥”、密钥或认证链接。',
           'account.import.invalidErr': '未识别到有效的密钥、认证链接或“账号---密码---密钥”格式。',
           'account.import.multiLineErr': '识别到 {count} 个账号。一次只能添加一个，请每次只复制一行。',
-          'account.import.ambiguousOrder': '识别到 4 段内容，请核对平台、账号、密码的顺序；若第 3 段其实是备注，请移到备注里。',
+          'account.import.ambiguousOrder': '检测到多个可能的密钥或字段顺序不明，请核对账号、密码和密钥。',
           'account.import.otpauthOk': '已解析链接，请确认平台和账号后保存',
           'account.import.base32Ok': '已规范化 Base32 密钥',
-          'account.import.qrInvalid': '识别到二维码内容，但不是有效的 2FA 密钥或认证内容：{snippet}',
+          'account.import.qrInvalid': '二维码未包含有效的 2FA 密钥或认证链接。',
           'account.import.fieldIssuer': '平台',
           'account.import.fieldAccount': '账号',
           'account.import.fieldPassword': '密码',
@@ -17130,7 +17305,7 @@ var qrcode = function() {
 
           'confirm.defaultTitle': '确认操作',
           'delete.title': '删除账号',
-          'delete.msg': '删除“{name}”{accPart}？删除后 10 秒内可以撤销。',
+          'delete.msg': '删除“{name}”{accPart}？删除后 25 秒内可以撤销。',
           'delete.ok': '删除账号',
           'delete.unsavedToast': '账号已在页面移除，但未能保存到本地存储，请查看顶部提示',
 
@@ -17243,11 +17418,11 @@ var qrcode = function() {
           'copyFmt.field.refreshToken': '刷新令牌',
           'copyFmt.field.note': '备注',
           'qr.comboLabel': '文本凭据（含 Base32 密钥）',
-          'qr.copyCombo': '复制组合文本',
+          'qr.copyCombo': '复制组合文本（含 Base32 密钥）',
           'qr.copiedComboBtn': '已复制',
           'qr.copiedComboStatus': '已复制包含 Base32 密钥的组合文本',
           'backup.text.legend': '批量文本清单',
-          'backup.text.desc': '按一行一条输出账号文本（沿用你在设置中选定的分隔符与字段选项），方便迁移交接或批量再导入。',
+          'backup.text.desc': '选择导出内容。组合文本沿用设置中的分隔符和字段选项。',
           'backup.text.modeAria': '批量文本 2FA 内容',
           'backup.text.editFmt': '自定义格式 →',
           'backup.text.scopeLabel': '导出范围',
@@ -17256,7 +17431,7 @@ var qrcode = function() {
           'backup.text.scopeFiltered': '当前筛选（{count}）',
           'backup.text.countPill': '{count} 条账号',
           'backup.text.formatLine': '当前格式：{fmt}',
-          'backup.text.codeWarn': '当前验证码每 30 秒刷新，仅适合临时发送；若用于备份或迁移，建议选择 Base32 密钥。',
+          'backup.text.codeWarn': '当前验证码会定期刷新，仅适合即时使用。',
           'backup.text.copyBtn': '复制全部文本',
           'backup.text.exportBtn': '导出 .txt 清单',
           'backup.text.confirmTitle': '确认导出明文账号清单',
@@ -17267,7 +17442,7 @@ var qrcode = function() {
           'backup.text.copiedOk': '已复制 {count} 条账号文本清单。',
           'backup.text.exportedOk': '已导出 {count} 条账号的 .txt 文本清单。',
           'backup.text.emptyErr': '当前没有可导出的账号。',
-          'account.import.batchDesc': '检测到 {count} 条可批量导入的账号记录',
+          'account.import.batchDesc': '检测到 {count} 条记录，请在预览中核对',
           'account.import.batchBtn': '批量预览并导入 ({count}) →',
           'migration.textTitle': '批量导入文本账号',
           'migration.textSummary': '从粘贴文本中解析到 {total} 条账号记录（其中 {supported} 条有效，已自动保留登录密码、刷新令牌与备注）。',
@@ -17275,6 +17450,20 @@ var qrcode = function() {
           'migration.hasTokenTag': '含令牌',
         },
         en: {
+          'verify.title': 'Verify Backup (Read-Only)',
+          'verify.file': 'Choose a JSON backup to compare without saving changes.',
+          'verify.action': 'Verify & Compare',
+          'verify.stats': 'Backup accounts {backup} · Current accounts {current} · Added since backup {added} · Changed credentials {changed} · Invalid entries {invalid}',
+          'backup.usage': 'Local vault: about {kb} KB / 5 MB (estimated)',
+          'backup.plainWarning': 'Restored data will remain unencrypted locally. Enable Master Password Lock in Settings.',
+          'backup.text.uri': 'Standard otpauth:// URIs',
+          'backup.text.uriDesc': 'One URI per line with the secret and OTP parameters. Excludes passwords, refresh tokens and notes.',
+          'backup.text.uriConfirm': 'These {count} URIs contain unencrypted secrets. Clear the clipboard or remove the file after use.',
+          'backup.text.params': 'Some accounts use custom OTP parameters. Choose standard otpauth:// URIs or a JSON backup to keep them.',
+          'qr.tooLong': 'Too long for a QR code. Copy the URI or combo text instead.',
+          'migration.invalidText': 'No valid account or secret found',
+          'migration.review': 'Ambiguous fields. Review before selecting.',
+          'undo.count': 'Undo available ({count})',
           'common.closeWindow': 'Close dialog',
           'common.cancel': 'Cancel',
           'common.confirm': 'Confirm',
@@ -17322,6 +17511,7 @@ var qrcode = function() {
           'sort.custom': 'Custom Order',
           'sort.name': 'Name A–Z',
           'sort.recent': 'Last Updated',
+          'sort.added': 'Date Added',
           'view.aria': 'View mode',
           'view.grid': 'Grid',
           'view.list': 'List',
@@ -17368,6 +17558,10 @@ var qrcode = function() {
           'undo.restored': 'Account restored',
 
           'card.digitsShort': '{digits}-digit',
+          'card.addedPrefix': 'Added',
+          'card.addedFullTitle': 'Added: {datetime}',
+          'account.meta.addedPrefix': 'Added',
+          'account.meta.updatedPrefix': 'Updated',
           'card.copyAccountAria': 'Copy account {account}',
           'card.copyAccountTitle': '{account} · Click to copy',
           'card.copiedAccount': 'Copied {name} account',
@@ -17467,10 +17661,10 @@ var qrcode = function() {
           'account.import.emptyErr': 'Choose a QR image, or paste "account---password---secret", a key, or an otpauth URI.',
           'account.import.invalidErr': 'Could not recognize a valid secret key, otpauth URI, or "account---password---secret" format.',
           'account.import.multiLineErr': 'Detected {count} accounts. Only one account can be added at a time — paste one line per import.',
-          'account.import.ambiguousOrder': 'Detected 4 parts — please check the service, account, and password order; if the 3rd part is a note, move it to Notes.',
+          'account.import.ambiguousOrder': 'Multiple possible secrets or unclear field order. Check the account, password and secret.',
           'account.import.otpauthOk': 'URI parsed — confirm service & account details to save',
           'account.import.base32Ok': 'Base32 secret normalized',
-          'account.import.qrInvalid': 'QR decoded, but content is not a valid 2FA secret or URI: {snippet}',
+          'account.import.qrInvalid': 'No valid 2FA secret or URI in this QR code.',
           'account.import.fieldIssuer': 'service',
           'account.import.fieldAccount': 'account',
           'account.import.fieldPassword': 'password',
@@ -17597,7 +17791,7 @@ var qrcode = function() {
           'settings.lang.legend': 'Language',
           'settings.lang.aria': 'Select interface language',
           'settings.lang.auto': 'Auto ({lang})',
-          'settings.lang.shortZh': '中文',
+          'settings.lang.shortZh': 'Chinese',
           'settings.lang.shortEn': 'EN',
           'settings.lang.switched': 'Language switched to English',
           'settings.lang.switchedAuto': 'Switched to Auto (English)',
@@ -17644,7 +17838,7 @@ var qrcode = function() {
 
           'confirm.defaultTitle': 'Confirm Action',
           'delete.title': 'Delete Account',
-          'delete.msg': 'Delete "{name}"{accPart}? You can undo within 10 seconds.',
+          'delete.msg': 'Delete "{name}"{accPart}? You can undo within 25 seconds.',
           'delete.ok': 'Delete Account',
           'delete.unsavedToast': 'Removed from page, but could not save to local storage — check the banner above',
 
@@ -17757,11 +17951,11 @@ var qrcode = function() {
           'copyFmt.field.refreshToken': 'Refresh Token',
           'copyFmt.field.note': 'Note',
           'qr.comboLabel': 'Text credentials (with Base32 secret)',
-          'qr.copyCombo': 'Copy combo text',
+          'qr.copyCombo': 'Copy combo with Base32 secret',
           'qr.copiedComboBtn': 'Copied',
           'qr.copiedComboStatus': 'Copied combo text with Base32 secret',
           'backup.text.legend': 'Batch Text List',
-          'backup.text.desc': 'Export one account per line using your delimiter and field options from Settings — handy for handoff or batch re-import.',
+          'backup.text.desc': 'Choose what to export. Combo text uses the delimiter and fields from Settings.',
           'backup.text.modeAria': 'Batch text 2FA content',
           'backup.text.editFmt': 'Customize format →',
           'backup.text.scopeLabel': 'Scope',
@@ -17770,7 +17964,7 @@ var qrcode = function() {
           'backup.text.scopeFiltered': 'Filtered ({count})',
           'backup.text.countPill': '{count} accounts',
           'backup.text.formatLine': 'Format: {fmt}',
-          'backup.text.codeWarn': 'Live codes expire every 30s and are only for immediate handoff. Use Base32 Secret for backup or migration.',
+          'backup.text.codeWarn': 'Live codes expire. Use them immediately.',
           'backup.text.copyBtn': 'Copy all as text',
           'backup.text.exportBtn': 'Export .txt list',
           'backup.text.confirmTitle': 'Export Plain-Text Account List?',
@@ -17781,7 +17975,7 @@ var qrcode = function() {
           'backup.text.copiedOk': 'Copied text list for {count} accounts.',
           'backup.text.exportedOk': 'Exported .txt list for {count} accounts.',
           'backup.text.emptyErr': 'No accounts available to export.',
-          'account.import.batchDesc': 'Detected {count} accounts ready for batch import',
+          'account.import.batchDesc': 'Review {count} entries before importing',
           'account.import.batchBtn': 'Preview & Import ({count}) →',
           'migration.textTitle': 'Batch Import from Text',
           'migration.textSummary': 'Parsed {total} accounts from text ({supported} valid; passwords, refresh tokens, and notes are preserved).',
@@ -18187,7 +18381,7 @@ var qrcode = function() {
         return hashFn(opad);
       }
 
-      function pbkdf2Sha256Js(passwordBytes, saltBytes, iterations, keyLenBytes) {
+      async function pbkdf2Sha256Js(passwordBytes, saltBytes, iterations, keyLenBytes) {
         let key = passwordBytes;
         if (key.length > 64) key = sha256(key);
         const kPad = new Uint8Array(64);
@@ -18236,6 +18430,7 @@ var qrcode = function() {
           let u = hmac('SHA256', kPad, saltPlusIdx);
           const t = new Uint8Array(u);
           for (let iter = 1; iter < iterations; iter++) {
+            if (iter % 10_000 === 0) await new Promise(r => setTimeout(r, 0));
             u = fastHmac32(u);
             for (let j = 0; j < 32; j++) t[j] ^= u[j];
           }
@@ -18484,19 +18679,24 @@ var qrcode = function() {
         const ct = b64ToBytes(envelope.ciphertext);
         const iterations = Number(envelope.iterations) || 100000;
         const keyBytes = await deriveAesKeyBytes(password, salt, iterations);
-        let ptBytes;
-        if (globalThis.crypto?.subtle) {
-          try {
-            const aesKey = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
-            ptBytes = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct));
-          } catch (err) {
-            if (err?.name === 'OperationError') throw new Error(t('err.decryptCorrupt'));
+        try {
+          let ptBytes;
+          if (globalThis.crypto?.subtle) {
+            try {
+              const aesKey = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
+              ptBytes = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct));
+            } catch (err) {
+              if (err?.name === 'OperationError') throw new Error(t('err.decryptCorrupt'));
+              ptBytes = aes256GcmDecryptJs(keyBytes, iv, ct);
+            }
+          } else {
             ptBytes = aes256GcmDecryptJs(keyBytes, iv, ct);
           }
-        } else {
-          ptBytes = aes256GcmDecryptJs(keyBytes, iv, ct);
+          return { data: JSON.parse(td.decode(ptBytes)), keyBytes, salt, iterations };
+        } catch (error) {
+          keyBytes.fill(0);
+          throw error;
         }
-        return { data: JSON.parse(td.decode(ptBytes)), keyBytes, salt, iterations };
       }
 
       // ================= TOTP & URI PARSERS =================
@@ -18538,17 +18738,19 @@ var qrcode = function() {
         if (!url.host && labelPath.toLowerCase().startsWith(`${otpType}/`)) {
           labelPath = labelPath.slice(otpType.length + 1);
         }
-        const colonIdx = labelPath.indexOf(':');
+        const params = url.searchParams;
+        const paramIssuer = params.get('issuer');
+        const colonIdx = paramIssuer && labelPath.startsWith(`${paramIssuer}:`)
+          ? paramIssuer.length : labelPath.indexOf(':');
         let labelIssuer = '';
         let labelAccount = labelPath;
         if (colonIdx !== -1) {
           labelIssuer = labelPath.slice(0, colonIdx).trim();
           labelAccount = labelPath.slice(colonIdx + 1).trim();
         }
-        const params = url.searchParams;
         const secret = normalizeBase32(params.get('secret') || '');
         if (!isValidBase32(secret)) throw new Error(t('err.otpauthSecret'));
-        const issuer = (params.get('issuer') || labelIssuer || '').trim();
+        const issuer = (paramIssuer || labelIssuer || '').trim();
         const algoRaw = (params.get('algorithm') || 'SHA1').toUpperCase().replace(/[^A-Z0-9]/g, '');
         if (!['SHA1', 'SHA256', 'SHA512'].includes(algoRaw)) throw new VaultDataError(t('err.otpauthAlgo'));
         const algorithm = algoRaw;
@@ -18557,7 +18759,7 @@ var qrcode = function() {
         const periodNum = Number(params.get('period') || 30);
         if (!Number.isInteger(periodNum) || periodNum < 5 || periodNum > 300) throw new VaultDataError(t('err.otpauthPeriod'));
         const period = periodNum;
-        return { issuer, account: labelAccount.trim(), secret, algorithm, digits, period };
+        return { issuer, account: colonIdx < 0 && labelAccount.trim() === issuer ? '' : labelAccount.trim(), secret, algorithm, digits, period };
       }
 
       function readVarint(bytes, state) {
@@ -18692,7 +18894,7 @@ var qrcode = function() {
       }
 
       function buildOtpAuthUri(acc) {
-        const label = acc.account ? `${acc.issuer}:${acc.account}` : acc.issuer;
+        const label = `${acc.issuer || '2FA'}:${acc.account || ''}`;
         const params = new URLSearchParams({
           secret: normalizeBase32(acc.secret),
           issuer: acc.issuer || '2FA',
@@ -18703,14 +18905,14 @@ var qrcode = function() {
         return `otpauth://totp/${encodeURIComponent(label)}?${params.toString()}`;
       }
 
-      const REFRESH_TOKEN_LABEL_RE = /^(?:(?:oauth[\s_-]*)?refresh[\s_-]*token|refresh|rt|刷新令牌|刷新\s*token|更新令牌)\s*[:：=]\s*/i;
-      const SECRET_LABEL_RE = /^(?:2fa(?:\s*(?:secret|key|code|token|密钥|秘钥))?|totp(?:\s*(?:secret|key))?|otp(?:\s*(?:secret|key))?|mfa(?:\s*(?:secret|key))?|secret(?:\s*key)?|authenticator(?:\s*(?:secret|key))?|auth(?:\s*(?:secret|key))?|key|token|code|密钥|秘钥|动态密钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|双重验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?|验证(?:密钥|秘钥))\s*[:：=]\s*/i;
+      const REFRESH_TOKEN_LABEL_RE = /^\s*(?:(?:oauth[\s_-]*)?refresh[\s_-]*token|refresh|rt|刷新令牌|刷新\s*token|更新令牌)\s*[:：=]\s*/i;
+      const SECRET_LABEL_RE = /^\s*(?:2fa(?:\s*(?:secret|key|code|token|密钥|秘钥))?|totp(?:\s*(?:secret|key))?|otp(?:\s*(?:secret|key))?|mfa(?:\s*(?:secret|key))?|secret(?:\s*key)?|authenticator(?:\s*(?:secret|key))?|auth(?:\s*(?:secret|key))?|key|token|code|密钥|秘钥|动态密钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|双重验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?|验证(?:密钥|秘钥))\s*[:：=]\s*/i;
       const SECRET_LABEL_ONLY_RE = /^(?:2fa(?:\s*(?:secret|key|code|token|密钥|秘钥))?|totp(?:\s*(?:secret|key))?|otp(?:\s*(?:secret|key))?|mfa(?:\s*(?:secret|key))?|secret(?:\s*key)?|authenticator(?:\s*(?:secret|key))?|auth(?:\s*(?:secret|key))?|key|token|code|密钥|秘钥|动态密钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|双重验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?|验证(?:密钥|秘钥))$/i;
-      const ACCOUNT_LABEL_RE = /^(?:account|acct|user(?:\s*name)?|email(?:\s*address)?|mail|login(?:\s*(?:id|name|email))?|id|账号|帐号|邮箱|用户名|登录账号|登录邮箱)\s*[:：=]\s*/i;
-      const PASSWORD_LABEL_RE = /^(?:password|passwd|pwd|pass|登录密码|密码|口令)\s*[:：=]\s*/i;
-      const ISSUER_LABEL_RE = /^(?:platform|service|issuer|site|website|app|provider|url|domain|平台|服务|网站|网址|应用|站点)\s*[:：=]\s*/i;
-      const NOTE_LABEL_RE = /^(?:notes?|remarks?|memo|comment|desc(?:ription)?|info|备注|说明|注释)\s*[:：=]\s*/i;
-      const GROUP_LABEL_RE = /^(?:group|tag|category|folder|分组|标签|分类)\s*[:：=]\s*/i;
+      const ACCOUNT_LABEL_RE = /^\s*(?:account|acct|user(?:\s*name)?|email(?:\s*address)?|mail|login(?:\s*(?:id|name|email))?|id|账号|帐号|邮箱|用户名|登录账号|登录邮箱)\s*[:：=]\s*/i;
+      const PASSWORD_LABEL_RE = /^\s*(?:password|passwd|pwd|pass|登录密码|密码|口令)\s*[:：=][ \t]?/i;
+      const ISSUER_LABEL_RE = /^\s*(?:platform|service|issuer|site|website|app|provider|url|domain|平台|服务|网站|网址|应用|站点)\s*[:：=]\s*/i;
+      const NOTE_LABEL_RE = /^\s*(?:notes?|remarks?|memo|comment|desc(?:ription)?|info|备注|说明|注释)\s*[:：=]\s*/i;
+      const GROUP_LABEL_RE = /^\s*(?:group|tag|category|folder|分组|标签|分类)\s*[:：=]\s*/i;
       const FIELD_LABEL_ONLY_RE = /^(?:account|acct|user(?:\s*name)?|email(?:\s*address)?|mail|login(?:\s*(?:id|name|email))?|id|password|passwd|pwd|pass|platform|service|issuer|site|website|app|provider|url|domain|notes?|remarks?|memo|comment|desc(?:ription)?|info|group|tag|category|folder|(?:oauth[\s_-]*)?refresh[\s_-]*token|refresh|rt|2fa(?:\s*(?:secret|key|code|token|密钥|秘钥))?|totp(?:\s*(?:secret|key))?|otp(?:\s*(?:secret|key))?|mfa(?:\s*(?:secret|key))?|secret(?:\s*key)?|authenticator(?:\s*(?:secret|key))?|auth(?:\s*(?:secret|key))?|key|token|code|账号|帐号|邮箱|用户名|登录账号|登录邮箱|登录密码|密码|口令|平台|服务|网站|网址|应用|站点|备注|说明|注释|分组|标签|分类|刷新令牌|刷新\s*token|更新令牌|密钥|秘钥|动态密钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|双重验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?|验证(?:密钥|秘钥))$/i;
       const INLINE_LABEL_BOUNDARY_RE = /\s+(?=(?:(?:oauth[\s_-]*)?refresh[\s_-]*token|refresh|rt|2fa(?:\s*(?:secret|key|code|token|密钥|秘钥))?|totp(?:\s*(?:secret|key))?|otp(?:\s*(?:secret|key))?|mfa(?:\s*(?:secret|key))?|secret(?:\s*key)?|authenticator(?:\s*(?:secret|key))?|auth(?:\s*(?:secret|key))?|key|token|code|account|acct|user(?:\s*name)?|email(?:\s*address)?|mail|login(?:\s*(?:id|name|email))?|password|passwd|pwd|pass|platform|service|issuer|site|website|app|provider|url|domain|notes?|remarks?|memo|comment|group|tag|账号|帐号|邮箱|用户名|登录账号|登录邮箱|登录密码|密码|口令|平台|服务|网站|网址|应用|站点|备注|说明|注释|分组|标签|刷新令牌|刷新\s*token|更新令牌|密钥|秘钥|动态密钥|二步验证(?:密钥|秘钥)?|二次验证(?:密钥|秘钥)?|双重验证(?:密钥|秘钥)?|谷歌验证(?:密钥|秘钥)?|验证(?:密钥|秘钥))\s*[:：=])/gi;
 
@@ -18893,9 +19095,9 @@ var qrcode = function() {
           .replace(PROTECTED_URI_RE, mask)
           .replace(PROTECTED_TOKEN_RE, mask);
         const parts = masked.split(splitter).map((part) => {
-          let val = part.replace(/\u0000URI(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)]).trim();
+          let val = part.replace(/\u0000URI(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)]);
           if (unquoteCsv && val.length >= 2 && val.startsWith('"') && val.endsWith('"')) {
-            val = val.slice(1, -1).replace(/""/g, '"').trim();
+            val = val.slice(1, -1).replace(/""/g, '"');
           }
           return val;
         });
@@ -18917,7 +19119,7 @@ var qrcode = function() {
         return rawParts.length >= 2 ? rawParts : null;
       }
 
-      function mapDelimitedParts(parts, { strict = false, allowTwoPart = false, allowEmptyMiddle = false } = {}) {
+      function mapDelimitedParts(parts, { strict = false, allowTwoPart = false, allowEmptyMiddle = false, preferredSecretIdx = -1 } = {}) {
         if (parts.length < 2) return null;
         if (!allowEmptyMiddle && parts.some((p) => !p)) return null;
         if (allowEmptyMiddle) {
@@ -18926,11 +19128,14 @@ var qrcode = function() {
         }
         if (FIELD_LABEL_ONLY_RE.test(parts[0])) return null;
 
+        const strong = parts.map(p => extractSecretFromToken(p)).filter(isStrongSecretMatch);
+        const multipleSecrets = strong.length >= 2 && !strong.some(m => m.isOtpAuth || m.hadLabel);
         const buildResult = ({ issuer = '', account = '', password = '', secretMatch, refreshToken = '', group = '', noteParts = [], ambiguous = false }) => {
           const otp = secretMatch.otpauth;
           let cleanIssuer = issuer ? cleanIssuerToken(issuer) : (otp?.issuer || '');
           const cleanAccount = account ? stripFieldLabel(account, ACCOUNT_LABEL_RE) : (otp?.account || '');
-          const cleanPassword = password ? stripFieldLabel(password, PASSWORD_LABEL_RE) : '';
+          // Preserve the password column verbatim, removing only an explicit label.
+          const cleanPassword = hasExplicitLabel ? password.replace(PASSWORD_LABEL_RE, '') : password;
           const cleanRefreshToken = refreshToken ? stripFieldLabel(refreshToken, REFRESH_TOKEN_LABEL_RE) : '';
           const cleanGroup = group ? stripFieldLabel(group, GROUP_LABEL_RE) : '';
           const cleanedNotes = [];
@@ -18958,20 +19163,20 @@ var qrcode = function() {
             algorithm: otp?.algorithm || 'SHA1',
             digits: otp?.digits || 6,
             period: otp?.period || 30,
-            ambiguous,
+            ambiguous: ambiguous || multipleSecrets,
           };
         };
 
-        // Any part with an explicit field label: map labeled parts directly to their fields
+        // A lone password-like prefix in a positional export belongs to the password.
         const nonEmptyParts = parts.filter(Boolean);
         const hasExplicitLabel = nonEmptyParts.some((p) =>
           ISSUER_LABEL_RE.test(p) ||
           ACCOUNT_LABEL_RE.test(p) ||
-          PASSWORD_LABEL_RE.test(p) ||
+          SECRET_LABEL_RE.test(p) ||
           REFRESH_TOKEN_LABEL_RE.test(p) ||
           NOTE_LABEL_RE.test(p) ||
           GROUP_LABEL_RE.test(p)
-        );
+        ) || nonEmptyParts.filter(p => PASSWORD_LABEL_RE.test(p)).length >= 2;
         if (hasExplicitLabel) {
           let issuer = '';
           let account = '';
@@ -19041,7 +19246,7 @@ var qrcode = function() {
               account = unlabeled.splice(eIdx !== -1 ? eIdx : 0, 1)[0];
             }
             if (!password && unlabeled.length) {
-              const pwdIdx = unlabeled.findIndex((p) => !isLikelyEmail(p) && !isUuid(p) && !isLikelyUrl(p) && !/\s/.test(p));
+              const pwdIdx = unlabeled.findIndex((p) => !isLikelyEmail(p) && !isUuid(p) && !isLikelyUrl(p) && !/\s/.test(p.trim()));
               if (pwdIdx !== -1) {
                 password = unlabeled.splice(pwdIdx, 1)[0];
               }
@@ -19100,7 +19305,7 @@ var qrcode = function() {
         }
         if (!candidates.length) return null;
         candidates.sort((a, b) => scoreSecretCandidate(b, parts.length) - scoreSecretCandidate(a, parts.length));
-        const chosen = candidates[0];
+        const chosen = candidates.find(c => c.idx === preferredSecretIdx) || candidates[0];
         if (strict && !chosen.strong) return null;
 
         const { idx: secretIdx, match: sMatch } = chosen;
@@ -19195,21 +19400,25 @@ var qrcode = function() {
         });
       }
 
-      function parseDelimitedAccountText(raw) {
+      function parseDelimitedAccountText(raw, { allowLeadingSecret = false } = {}) {
         const text = String(raw || '').trim();
         if (!text) return null;
         if (/^(?:otpauth(?:-migration)?|https?):\/\//i.test(text)) return null;
 
         // Multi-line single-account snippet (e.g. account\npassword\nsecret[\nrefreshToken][\nnote])
         if (/[\r\n]/.test(text)) {
-          const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-          const strongSecretLines = lines.filter((l) => isStrongSecretMatch(extractSecretFromToken(l))).length;
-          if (strongSecretLines >= 2) return null;
-          if (lines.length >= 2 && lines.length <= 8) {
-            const multiRes = mapDelimitedParts(lines, { strict: false, allowTwoPart: true });
-            if (multiRes) return multiRes;
-          }
-          return null;
+          const lines = text.split(/\r\n?|\n/).filter(line => line.trim());
+          if (lines.length < 2 || lines.length > 8) return null;
+          const strong = lines.map(line => isStrongSecretMatch(extractSecretFromToken(line.trim())));
+          const multiple = strong.filter(Boolean).length >= 2;
+          // A leading key usually starts a list. An issuer can also look like a key.
+          if (!allowLeadingSecret && multiple && strong[0] && !isLikelyEmail(lines[1]) && !ACCOUNT_LABEL_RE.test(lines[1])) return null;
+          // For adjacent candidates prefer the exported order: [issuer,] account, password, secret.
+          const passwordIdx = isLikelyEmail(lines[1]) || isExactPlatformName(lines[0]) || isLikelyUrl(lines[0]) ? 2 : 1;
+          const preferredSecretIdx = strong[passwordIdx] && strong[passwordIdx + 1] ? passwordIdx + 1 : -1;
+          const multiRes = mapDelimitedParts(lines, { allowTwoPart: true, preferredSecretIdx });
+          if (multiRes && multiple) multiRes.ambiguous = true;
+          return multiRes;
         }
 
         const maskedForScan = text
@@ -19234,7 +19443,7 @@ var qrcode = function() {
 
         const makeExactRunRegex = (tok) => {
           const ch = escapeRegExp(tok[0]);
-          return new RegExp(`\\s*(?<!${ch})${escapeRegExp(tok)}(?!${ch})\\s*`);
+          return new RegExp(`(?<!${ch})${escapeRegExp(tok)}(?!${ch})`);
         };
 
         const longRepeated = repeatedTokens
@@ -19246,19 +19455,19 @@ var qrcode = function() {
 
         const strongSplitters = [
           ...longRepeated,
-          { re: /\t+/, unquoteCsv: true, allowEmptyMiddle: true },
-          { re: /\s*[|｜]\s*/, unquoteCsv: false, allowEmptyMiddle: true },
+          { re: /\t/, unquoteCsv: true, allowEmptyMiddle: true },
+          { re: /[|｜]/, unquoteCsv: false, allowEmptyMiddle: true },
           ...shortRepeated,
-          { re: /\s*-{2,}\s*/, unquoteCsv: false, allowEmptyMiddle: false },
-          { re: /\s*—+\s*/, unquoteCsv: false, allowEmptyMiddle: false },
-          { re: /\s*(?:=>|->|→|⇒)\s*/, unquoteCsv: false, allowEmptyMiddle: false },
-          { re: /\s*[;；]\s*/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /-{2,}/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /—+/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /(?:=>|->|→|⇒)/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /[;；]/, unquoteCsv: false, allowEmptyMiddle: false },
           { re: /\s+-\s+/, unquoteCsv: false, allowEmptyMiddle: false },
           { re: /\s+\/\s+/, unquoteCsv: false, allowEmptyMiddle: false },
-          { re: /\s*[,，]\s*/, unquoteCsv: true, allowEmptyMiddle: true },
-          { re: /\s*[:：]\s*/, unquoteCsv: false, allowEmptyMiddle: false },
-          { re: /\s*\/\s*/, unquoteCsv: false, allowEmptyMiddle: false },
-          { re: /\s*[·•]\s*/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /[,，]/, unquoteCsv: true, allowEmptyMiddle: true },
+          { re: /[:：]/, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /\//, unquoteCsv: false, allowEmptyMiddle: false },
+          { re: /[·•]/, unquoteCsv: false, allowEmptyMiddle: false },
         ];
 
         // Pass 1: 3+ fields using structured delimiters
@@ -19380,11 +19589,24 @@ var qrcode = function() {
       }
 
       function createQrSvgElement(text) {
-        const qr = globalThis.qrcode(0, 'M');
-        qr.addData(text);
-        qr.make();
+        let qr;
+        for (const level of ['M', 'L']) {
+          try {
+            qr = globalThis.qrcode(0, level);
+            qr.addData(text);
+            qr.make();
+            break;
+          } catch (error) {
+            if (!/code length overflow/i.test(String(error))) throw error;
+            if (level === 'M') continue;
+            const hint = document.createElement('p');
+            hint.className = 'field-hint';
+            hint.textContent = t('qr.tooLong');
+            return hint;
+          }
+        }
         const count = qr.getModuleCount();
-        const quiet = 2;
+        const quiet = 4;
         const size = count + quiet * 2;
         const svgNS = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(svgNS, 'svg');
@@ -19467,9 +19689,9 @@ var qrcode = function() {
         const pushField = (key, value) => {
           const v = String(value ?? '');
           if (!v) return;
-          const cleanVal = isMultiline
-            ? v.replace(/\r?\n\s*\r?\n+/g, '\n').trim()
-            : v.replace(/\r?\n+/g, ' ').trim();
+          const cleanVal = key === 'password'
+            ? (isMultiline ? v : v.replace(/\r?\n/g, ' '))
+            : (isMultiline ? v.replace(/\r?\n\s*\r?\n+/g, '\n') : v.replace(/\r?\n+/g, ' ')).trim();
           if (!cleanVal) return;
           items.push({ key, label: t(`copyFmt.field.${key}`), value: cleanVal });
         };
@@ -19518,7 +19740,7 @@ var qrcode = function() {
                 reason: '',
               };
             } catch {
-              return null;
+              return { supported: false, reason: t('migration.invalidText') };
             }
           }
           const d = parseDelimitedAccountText(c);
@@ -19535,6 +19757,7 @@ var qrcode = function() {
               digits: d.digits || 6,
               period: d.period || 30,
               supported: true,
+              ambiguous: Boolean(d.ambiguous),
               reason: '',
             };
           }
@@ -19555,23 +19778,45 @@ var qrcode = function() {
               reason: '',
             };
           }
-          return null;
+          return { supported: false, reason: t('migration.invalidText') };
         };
 
-        // Check blank-line-separated multi-line account blocks BEFORE line-by-line so newline-delimited exports round-trip intact
-        if (/\r?\n\s*\r?\n/.test(text)) {
-          const blocks = text.split(/\r?\n\s*\r?\n+/).map((b) => b.trim()).filter(Boolean);
-          if (blocks.length >= 2) {
-            const blockItems = blocks.map(toItem).filter(Boolean);
-            if (blockItems.length >= 2) return blockItems;
+        // Blank lines delimit multiline records. Keep independent rows in mixed blocks.
+        const blocks = text.split(/\r?\n\s*\r?\n+/).map(block => {
+          const lines = block.split(/\r?\n/).filter(line => line.trim());
+          const rows = lines.map(toItem);
+          const hasOtpAuth = lines.some(line => /^otpauth:\/\//i.test(line.trim()));
+          const hasLineAccount = rows.some(row => row.supported && row.account);
+          const blockItem = (lines.length >= 2 && lines.length <= 8 && !hasOtpAuth && !hasLineAccount && !rows.every(row => row.supported))
+            ? toItem(block) : null;
+          const isMultilineRecord = Boolean(blockItem?.supported && blockItem.account);
+          return { block, lines, rows, hasOtpAuth, hasLineAccount, blockItem, isMultilineRecord };
+        });
+        const hasMultilineBatch = blocks.length >= 2 && blocks.some(b => b.isMultilineRecord);
+        return blocks.flatMap(({ block, lines, rows, hasOtpAuth, hasLineAccount, blockItem, isMultilineRecord }) => {
+          if (isMultilineRecord) return [blockItem];
+          if (hasMultilineBatch && lines.length >= 2 && lines.length <= 8 && !hasOtpAuth && !hasLineAccount && rows.every(row => row.supported && !row.account)) {
+            const d = parseDelimitedAccountText(block, { allowLeadingSecret: true });
+            if (d) {
+              return [{
+                issuer: d.issuer || (d.account ? d.account.split('@')[1]?.split('.')[0] : '') || t('common.unnamed'),
+                account: d.account || '',
+                password: d.password || '',
+                secret: d.secret,
+                refreshToken: d.refreshToken || '',
+                group: d.group || '',
+                note: d.note || '',
+                algorithm: d.algorithm || 'SHA1',
+                digits: d.digits || 6,
+                period: d.period || 30,
+                ambiguous: true,
+                supported: true,
+                reason: '',
+              }];
+            }
           }
-        }
-        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        if (lines.length >= 2) {
-          const lineItems = lines.map(toItem).filter(Boolean);
-          if (lineItems.length >= 2) return lineItems;
-        }
-        return [];
+          return rows;
+        });
       }
 
       // ================= APPLICATION STATE =================
@@ -19580,14 +19825,17 @@ var qrcode = function() {
         demoDismissed: false,
         encryptedMode: false,
         locked: false,
+        lockEpoch: 0,
+        unlocking: false,
+        lockActionPending: false,
         sessionKeyBytes: null,
         sessionSalt: null,
         sessionIterations: 100000,
         searchQuery: '',
         activeFilter: 'all', // 'all' | 'pinned' | 'group:<name>'
-        sortBy: ['custom', 'name', 'recent'].includes(preferences.SORT) ? preferences.SORT : 'custom',
+        sortBy: ['custom', 'name', 'recent', 'added'].includes(preferences.SORT) ? preferences.SORT : 'custom',
         viewMode: ['list', 'grid'].includes(preferences.VIEW) ? preferences.VIEW : (matchMedia('(max-width: 700px)').matches ? 'list' : 'grid'),
-        autoLockMin: preferences.AUTOLOCK === null || preferences.AUTOLOCK === undefined ? 5 : Number(preferences.AUTOLOCK),
+        autoLockMin: [0, 5, 15, 30].find(n => String(n) === preferences.AUTOLOCK) ?? 5,
         copyFmt: readCopyFmt(),
         backupTextMode: 'secret',
         backupTextScope: 'all',
@@ -19604,7 +19852,10 @@ var qrcode = function() {
         saveGeneration: 0,
         saveQueue: Promise.resolve(),
         importPreview: null,
-        undoDeletion: null,
+        undoStack: [],
+        locking: false,
+        cryptoTransitioning: false,
+        uiEpoch: 0,
         lockedDraft: null,
         importStage: false,
         lastActivityAt: Date.now(),
@@ -19732,7 +19983,7 @@ var qrcode = function() {
       toastEl.addEventListener('focusout', () => { if (!toastEl.hidden) scheduleToastHide(1200); });
 
       function showToast(msg) {
-        if (!msg || document.querySelector('dialog[open]')) return;
+        if (!msg || appState.locked || appState.locking || document.querySelector('dialog[open]')) return;
         toastEl.textContent = msg;
         toastEl.hidden = false;
         if (supportsPopover && !toastEl.matches(':popover-open')) {
@@ -19818,6 +20069,8 @@ var qrcode = function() {
       }
 
       async function copyText(text) {
+        const epoch = appState.uiEpoch;
+        if (!uiActive(epoch)) return false;
         // On file://, run synchronous execCommand first while user-gesture activation is still live (prevents Safari expiry after await)
         if (location.protocol === 'file:' && syncExecCopy(text)) {
           return true;
@@ -19828,7 +20081,7 @@ var qrcode = function() {
             return true;
           }
         } catch { /* fall through to execCommand fallback */ }
-        return syncExecCopy(text);
+        return uiActive(epoch) && syncExecCopy(text);
       }
 
       function svgIcon(paths, size = 16, strokeWidth = 1.65) {
@@ -19916,11 +20169,14 @@ var qrcode = function() {
         updateHeaderStatus();
         renderStorageStatus();
         if ($('settingsDialog')?.open) {
+          const fields = ['currentMasterPwd', 'newMasterPwd', 'confirmMasterPwd'].map(id => $(id));
+          const values = fields.map(input => input.value);
           const prevMode = masterPwdPanelMode;
           syncSettingsModalUi({ preserveStatus: true });
           if (appState.encryptedMode && (prevMode === 'change' || prevMode === 'disable')) {
             setMasterPwdPanelMode(prevMode);
           }
+          fields.forEach((input, i) => { input.value = values[i]; });
           if (notify) {
             setInlineAlert($('settingsStatus'), next === 'auto' ? t('settings.lang.switchedAuto') : t('settings.lang.switched'), 'success');
           }
@@ -19986,7 +20242,7 @@ var qrcode = function() {
         !$('currentMasterPwd').value && !$('newMasterPwd').value && !$('confirmMasterPwd').value
       ));
       bindOutsideDismiss($('backupDialog'), () => (
-        !$('exportPwdInput').value && !$('exportPwdConfirm').value && !$('importPwdInput').value && !appState.pendingImportData
+        !$('exportPwdInput').value && !$('exportPwdConfirm').value && !$('importPwdInput').value && !$('verifyPwd').value && !$('verifyFile').files.length && !appState.pendingImportData
       ));
 
       // Guard non-dismissable lock dialog against Esc cancel
@@ -20184,24 +20440,38 @@ var qrcode = function() {
         if (new Set(accounts.map(a => a.id)).size !== accounts.length) throw new VaultDataError(t('err.payloadDupId'));
         return { ...value, accounts };
       }
+      // Keep the legacy revision while content is unchanged. Pinning and ordering are presentation only.
+      function credentialFields(a) {
+        return [a.issuer, a.account, tokenIdentity(a), a.password || '', a.refreshToken || '', a.note || '', a.group || ''];
+      }
+      function credentialDigest(accounts) {
+        const rows = accounts.filter(a => !a.isDemo).map(a => JSON.stringify(credentialFields(a))).sort();
+        return bytesToB64(sha256(te.encode(JSON.stringify(rows))));
+      }
+      function revisionFor(content) {
+        return content === appState.savedContent && appState.contentRevision ? appState.contentRevision : content;
+      }
       function applyPayload(payload) {
         appState.accounts = payload.accounts;
         appState.demoDismissed = payload.demoDismissed === true;
         appState.contentRevision = typeof payload.contentRevision === 'string' ? payload.contentRevision : null;
         appState.lastExport = payload.lastExport && typeof payload.lastExport.at === 'string' && typeof payload.lastExport.contentRevision === 'string' ? payload.lastExport : null;
-        appState.savedContent = JSON.stringify({ accounts: payload.accounts, demoDismissed: appState.demoDismissed });
+        appState.savedContent = credentialDigest(payload.accounts);
+        appState.contentRevision ||= appState.savedContent;
       }
       function backupSummaryState() {
-        if (!appState.accounts.some(a => !a.isDemo)) return { text: t('backup.summary.noReal'), tone: 'neutral' };
+        if (appState.locked || (!appState.lastExport && !appState.accounts.some(a => !a.isDemo))) return { text: t('backup.summary.noReal'), tone: 'neutral' };
         if (!appState.lastExport) return { text: t('backup.summary.never'), tone: 'warn' };
         const when = new Date(appState.lastExport.at).toLocaleString(getActiveLocale(), { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-        const changed = appState.dirty || appState.contentRevision !== appState.lastExport.contentRevision;
+        const revision = appState.dirty ? revisionFor(credentialDigest(appState.accounts)) : appState.contentRevision;
+        const changed = revision !== appState.lastExport.contentRevision;
         return { text: t(changed ? 'backup.summary.lastChanged' : 'backup.summary.lastCurrent', { when }), tone: changed ? 'warn' : 'ok' };
       }
-      function syncBackupSummaryUi() {
+      function syncBackupSummaryUi(summary = backupSummaryState()) {
         const el = $('backupSummary');
         if (!el) return;
-        const { text, tone } = backupSummaryState();
+        $('vaultUsage').textContent = t('backup.usage', { kb: (te.encode(appState.baseRaw || '').length / 1024).toFixed(1) });
+        const { text, tone } = summary;
         el.textContent = text;
         el.classList.toggle('is-warn', tone === 'warn');
         el.classList.toggle('is-ok', tone === 'ok');
@@ -20224,14 +20494,13 @@ var qrcode = function() {
         $('exportPendingBtn').hidden = state === 'read-error' || appState.locked;
         $('downloadRawBtn').hidden = appState.rawRecovery === null;
         $('reloadVaultBtn').hidden = !['read-error', 'conflict', 'unavailable', 'write-error'].includes(state);
-        // 有真实账号但从未导出过，或上次导出后有新增账号时，在备份入口上显示提醒圆点
-        const hasReal = appState.accounts.some(a => !a.isDemo);
-        const needsBackup = !appState.locked && hasReal && (!appState.lastExport || appState.accounts.some(a => !a.isDemo && (a.createdAt || 0) > Date.parse(appState.lastExport.at)));
+        const summary = backupSummaryState();
+        const needsBackup = !appState.locked && summary.tone === 'warn';
         document.querySelectorAll('[data-backup-dot]').forEach((dot) => { dot.hidden = !needsBackup; });
         $('openAddBtn').disabled = state === 'read-error' || state === 'conflict';
         $('emptyAddBtn').disabled = $('openAddBtn').disabled;
         $('emptyDemoBtn').disabled = $('openAddBtn').disabled;
-        $('backupSummary') && syncBackupSummaryUi();
+        if ($('backupDialog').open) syncBackupSummaryUi(summary);
       }
       async function writeSnapshot(raw, expectedRaw) {
         const write = () => {
@@ -20246,21 +20515,23 @@ var qrcode = function() {
         } else write();
       }
       async function saveVault(options = {}) {
-        if (appState.locked) return false;
+        if (appState.locked || appState.locking) return false;
         appState.dirty = true;
         renderStorageStatus();
         const generation = ++appState.saveGeneration;
         const accounts = structuredClone(appState.accounts);
         const demoDismissed = appState.demoDismissed;
-        const encryption = options.encryption === undefined
-          ? (appState.encryptedMode ? { keyBytes: appState.sessionKeyBytes, salt: appState.sessionSalt, iterations: appState.sessionIterations } : null)
-          : options.encryption;
         const run = async () => {
+          const encryption = options.encryption === undefined
+            ? (appState.encryptedMode ? { keyBytes: appState.sessionKeyBytes, salt: appState.sessionSalt, iterations: appState.sessionIterations } : null)
+            : options.encryption;
           if ((appState.storageState === 'read-error' && !options.recovery) || appState.storageState === 'conflict') return false;
           const expectedRaw = appState.baseRaw;
-          const content = JSON.stringify({ accounts, demoDismissed });
-          const contentRevision = content === appState.savedContent && appState.contentRevision ? appState.contentRevision : uid();
-          const lastExport = options.exportAt ? { at: options.exportAt, contentRevision } : appState.lastExport;
+          const content = credentialDigest(accounts);
+          const contentRevision = revisionFor(content);
+          const lastExport = options.clearExport ? null : options.exportAt
+            ? { at: options.exportAt, contentRevision: options.exportRevision }
+            : appState.lastExport;
           const payload = { version: 1, accounts, demoDismissed, contentRevision, lastExport };
           const stored = encryption
             ? await encryptWithExistingKey(payload, encryption.keyBytes, encryption.salt, encryption.iterations)
@@ -20284,6 +20555,7 @@ var qrcode = function() {
           appState.lastExport = lastExport;
           appState.dirty = generation !== appState.saveGeneration;
           appState.encryptedMode = Boolean(encryption);
+          if (appState.sessionKeyBytes !== encryption?.keyBytes) appState.sessionKeyBytes?.fill(0);
           appState.sessionKeyBytes = encryption ? encryption.keyBytes : null;
           appState.sessionSalt = encryption ? encryption.salt : null;
           if (encryption) appState.sessionIterations = encryption.iterations;
@@ -20294,6 +20566,11 @@ var qrcode = function() {
         const pending = appState.saveQueue.then(run);
         appState.saveQueue = pending.catch(() => false);
         return pending;
+      }
+      function clearSessionKey() {
+        appState.sessionKeyBytes?.fill(0);
+        appState.sessionKeyBytes = null;
+        appState.sessionSalt = null;
       }
       async function loadVaultOnBoot({ seedDemo = false } = {}) {
         let raw;
@@ -20309,6 +20586,7 @@ var qrcode = function() {
         appState.dirty = false;
         appState.rawRecovery = null;
         if (raw === null) {
+          clearSessionKey();
           applyPayload(seedDemo ? { accounts: createDemoAccounts(), demoDismissed: false } : { accounts: [], demoDismissed: true });
           appState.encryptedMode = false;
           appState.locked = false;
@@ -20324,6 +20602,9 @@ var qrcode = function() {
         } catch (error) {
           if (!(error instanceof SyntaxError || error instanceof VaultDataError || (error instanceof DOMException && error.name === 'InvalidCharacterError'))) throw error;
           appState.accounts = [];
+          appState.encryptedMode = false;
+          appState.locked = false;
+          clearSessionKey();
           appState.rawRecovery = raw;
           appState.storageState = 'read-error';
           renderAll();
@@ -20334,74 +20615,135 @@ var qrcode = function() {
           await openLockScreen();
         } else {
           appState.encryptedMode = false;
+          clearSessionKey();
           appState.locked = false;
           applyPayload(parsed);
           renderAll();
         }
       }
+      let undoTimer;
       function clearUndo() {
-        if (appState.undoDeletion) clearInterval(appState.undoDeletion.timer);
-        appState.undoDeletion = null;
+        clearInterval(undoTimer);
+        undoTimer = null;
+        appState.undoStack.length = 0;
+        $('undoMessage').textContent = '';
         $('undoBar').hidden = true;
       }
-      async function openLockScreen({ reason = '' } = {}) {
-        if (appState.locked || appState.locking) return;
-        appState.locking = true;
-        await appState.saveQueue;
-        if (appState.dirty && appState.encryptedMode) {
-          appState.lockedDraft = await encryptWithExistingKey({ version: 1, accounts: appState.accounts, demoDismissed: appState.demoDismissed, contentRevision: appState.contentRevision, lastExport: appState.lastExport }, appState.sessionKeyBytes, appState.sessionSalt, appState.sessionIterations);
-        }
-        hideToast();
-        clearUndo();
-        for (const timer of appState.copiedStates.values()) clearTimeout(timer);
-        appState.copiedStates.clear();
-        appState.savedContent = null;
-        appState.pendingMigrationItems = [];
-        $('migrationList').replaceChildren();
-        $('importRows').replaceChildren();
-        resetImportFile();
-        for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-        $('manualCopyText').value = '';
-        $('qrFrame').replaceChildren();
-        $('qrUriText').textContent = '';
-        appState.currentQrUri = '';
-        appState.currentQrIssuer = '';
-        appState.pendingImportData = null;
-        appState.importPreview = null;
-        appState.editingId = null;
-        $('accountForm').reset();
-        $('exportPwdInput').value = '';
-        $('exportPwdConfirm').value = ''; $('exportPwdConfirm').type = 'password';
-        $('importPwdInput').value = '';
-        $('masterPwdForm').reset();
+      function refreshUndo() {
+        const now = Date.now();
+        const stack = appState.undoStack;
+        while (stack.length && stack[0].until <= now) stack.shift();
+        if (!stack.length) return clearUndo();
+        const { acc, until } = stack.at(-1);
+        $('undoBar').hidden = false;
+        $('undoMessage').textContent = stack.length > 1 ? t('undo.count', { count: stack.length })
+          : t('undo.deleted', { name: acc.issuer || t('common.accountFallback') });
+        $('undoCountdown').textContent = t('undo.countdown', { sec: Math.ceil((until - now) / 1000) });
+        undoTimer ??= setInterval(refreshUndo, 250);
+      }
+      function resetSensitiveVisibility() {
+        hideAllRevealedSecrets();
         resetPasswordToggle($('toggleAccPwdBtn'), $('accPassword'));
         resetPasswordToggle($('toggleAccSecretBtn'), $('accSecret'));
         resetPasswordToggle($('toggleAccRefreshTokenBtn'), $('accRefreshToken'));
         resetPasswordToggle($('toggleExportPwdBtn'), $('exportPwdInput'));
         resetPasswordToggle($('toggleImportPwdBtn'), $('importPwdInput'));
+        resetPasswordToggle($('toggleVerifyPwdBtn'), $('verifyPwd'));
         resetPasswordToggle($('toggleCurrentMasterPwdBtn'), $('currentMasterPwd'));
         resetPasswordToggle($('toggleNewMasterPwdBtn'), $('newMasterPwd'));
         $('confirmMasterPwd').type = 'password';
-        appState.locked = true;
-        appState.accounts = [];
-        appState.sessionKeyBytes = null;
-        hideAllRevealedSecrets();
-        $('appRoot').setAttribute('inert', '');
-        renderAll();
-        $('unlockForm').reset();
+        $('exportPwdConfirm').type = 'password';
         resetPasswordToggle($('toggleUnlockPwdBtn'), $('unlockPwdInput'));
-        $('unlockErr').classList.remove('is-visible');
-        $('unlockPwdInput').setCustomValidity('');
-        syncAria($('unlockPwdInput'));
-        $('reloadFromLockBtn').hidden = true;
-        setInlineAlert($('lockReasonNotice'), reason, 'warn');
-        $('lockedDraftActions').hidden = !appState.lockedDraft;
-        $('lockDialog').showModal();
-        $('unlockPwdInput').focus();
-        appState.locking = false;
+        if ($('qrDialog').open && appState.qrUriRevealed) $('toggleQrUriBtn').click();
+      }
+      function clearQr() {
+        appState.currentQrAccount = null;
+        appState.qrUriRevealed = false;
+        $('qrTargetInfo').replaceChildren();
+        $('qrFrame').replaceChildren();
+        $('qrUriText').textContent = '';
+        appState.currentQrUri = '';
+        appState.currentQrIssuer = '';
+      }
+      $('qrDialog').addEventListener('close', () => { if (!$('qrDialog').open) clearQr(); });
+      function wipeSensitiveUiState() {
+        appState.uiEpoch++;
+        clearQr();
+        clearBatchTextBanner();
+        appState.searchQuery = '';
+        appState.activeFilter = 'all';
+        appState.expandedNotes.clear();
+        $('searchInput').value = '';
+        $('searchCount').hidden = true;
+        $('livePreviewCode').textContent = '';
+        $('groupQuickChips').replaceChildren();
+        $('accIssuerIconPreview').replaceChildren();
+        $('confirmMessage').textContent = '';
+        $('qrCopyStatus').textContent = '';
+        setInlineAlert($('accountInlineStatus'), '');
+        $('migrationSummary').textContent = '';
+        $('importSummary').textContent = '';
+        $('toast').textContent = '';
+        $('manualCopyDesc').textContent = '';
+        $('manualCopyText').value = '';
+        $('migrationDefaultGroup').value = '';
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        hideToast();
+        clearUndo();
+        for (const timer of appState.copiedStates.values()) clearTimeout(timer);
+        appState.copiedStates.clear();
+        appState.pendingMigrationItems = [];
+        $('migrationList').replaceChildren();
+        clearBackupInputs();
+        appState.editingId = null;
+        $('accountForm').reset();
+        appState.importStage = false;
+        $('accountCreatedMeta').hidden = true;
+        $('accountCreatedMeta').replaceChildren();
+        $('masterPwdForm').reset();
+        resetSensitiveVisibility();
+      }
+      function uiActive(epoch) {
+        return epoch === appState.uiEpoch && !appState.locked && !appState.locking;
+      }
+      async function openLockScreen({ reason = '' } = {}) {
+        if (appState.locked || appState.locking) return;
+        appState.lockEpoch++;
+        appState.locking = true;
+        $('appRoot').setAttribute('inert', '');
+        try {
+          cancelDragSort();
+          for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+          wipeSensitiveUiState();
+          await appState.saveQueue;
+          if (!appState.encryptedMode) return;
+          if (appState.dirty) {
+            appState.lockedDraft = await encryptWithExistingKey({ version: 1, accounts: appState.accounts, demoDismissed: appState.demoDismissed, contentRevision: appState.contentRevision, lastExport: appState.lastExport }, appState.sessionKeyBytes, appState.sessionSalt, appState.sessionIterations);
+          }
+          appState.savedContent = null;
+          clearSessionKey();
+          appState.locked = true;
+          appState.accounts = [];
+          renderAll();
+          $('unlockForm').reset();
+          resetPasswordToggle($('toggleUnlockPwdBtn'), $('unlockPwdInput'));
+          $('unlockErr').classList.remove('is-visible');
+          $('unlockPwdInput').setCustomValidity('');
+          syncAria($('unlockPwdInput'));
+          $('reloadFromLockBtn').hidden = true;
+          setInlineAlert($('lockReasonNotice'), reason, 'warn');
+          $('lockedDraftActions').hidden = !appState.lockedDraft;
+          $('lockDialog').showModal();
+          $('unlockPwdInput').focus();
+        } finally {
+          appState.locking = false;
+          if (!appState.locked) $('appRoot').removeAttribute('inert');
+        }
       }
       window.addEventListener('storage', event => {
         if ((event.key === KEYS.VAULT || event.key === null) && event.storageArea === localStorage && event.newValue !== appState.baseRaw) {
+          if (appState.locked) appState.lockEpoch++;
           appState.storageState = 'conflict';
           renderStorageStatus();
         }
@@ -20436,9 +20778,9 @@ var qrcode = function() {
         return counts;
       }
 
-      function getFilteredSortedAccounts() {
+      function getFilteredSortedAccounts(all = false) {
         const q = appState.searchQuery.trim().toLowerCase();
-        const filtered = appState.accounts.filter((acc) => {
+        const filtered = all ? appState.accounts : appState.accounts.filter((acc) => {
           if (appState.activeFilter === 'pinned' && !acc.pinned) return false;
           if (appState.activeFilter.startsWith('platform:') && getAccountPlatformInfo(acc).key !== appState.activeFilter) return false;
           if (appState.activeFilter.startsWith('group:')) {
@@ -20458,6 +20800,11 @@ var qrcode = function() {
           }
           if (appState.sortBy === 'recent') {
             return (b.updatedAt || 0) - (a.updatedAt || 0);
+          }
+          if (appState.sortBy === 'added') {
+            const timeA = hasValidTimestamp(a.createdAt) ? a.createdAt : 0;
+            const timeB = hasValidTimestamp(b.createdAt) ? b.createdAt : 0;
+            return timeB - timeA || (a.order ?? 0) - (b.order ?? 0);
           }
           return (a.order ?? 0) - (b.order ?? 0);
         });
@@ -20540,7 +20887,7 @@ var qrcode = function() {
         if (platformPills.length) nodes.push(divider(), ...platformPills.map(makePill));
         if (groupPills.length) nodes.push(divider(), ...groupPills.map(makePill));
         container.replaceChildren(...nodes);
-        if (!CSS.supports('animation-timeline', 'scroll()') && nodes.length > 1) {
+        if (typeof IntersectionObserver === 'function' && !CSS.supports('animation-timeline', 'scroll()') && nodes.length > 1) {
           const first = container.firstElementChild;
           const last = container.lastElementChild;
           groupPillObserver = new IntersectionObserver((entries) => {
@@ -20633,14 +20980,92 @@ var qrcode = function() {
         pwdIds.forEach((id) => pwdRevealSync.get(id)?.());
         tokIds.forEach((id) => tokenRevealSync.get(id)?.());
       }
-      const hideAllRevealedPasswords = hideAllRevealedSecrets;
 
+      function hasValidTimestamp(ts) {
+        return Number.isSafeInteger(ts) && ts > 0 && Number.isFinite(new Date(ts).getTime());
+      }
+
+      function formatDateYmd(ts) {
+        const d = new Date(ts);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function formatDateTimeFull(ts) {
+        const d = new Date(ts);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${formatDateYmd(ts)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function buildAddedTimeEl(ts, className) {
+        const timeEl = document.createElement('time');
+        timeEl.className = className;
+        const iso = new Date(ts).toISOString();
+        const ymd = formatDateYmd(ts);
+        const full = formatDateTimeFull(ts);
+        timeEl.dateTime = iso;
+        timeEl.title = t('card.addedFullTitle', { datetime: full });
+        timeEl.setAttribute('aria-label', t('card.addedFullTitle', { datetime: full }));
+        const ico = svgIcon([
+          { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+          { tag: 'polyline', attrs: { points: '12 7 12 12 15 14' } },
+        ], 11, 1.9);
+        const prefix = document.createElement('span');
+        prefix.textContent = t('card.addedPrefix');
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'added-date-num';
+        dateSpan.textContent = ymd;
+        timeEl.append(ico, prefix, dateSpan);
+        return timeEl;
+      }
+
+      function renderAccountCreatedMeta(acc) {
+        const box = $('accountCreatedMeta');
+        if (!box) return;
+        if (!acc || !hasValidTimestamp(acc.createdAt)) {
+          box.hidden = true;
+          box.replaceChildren();
+          return;
+        }
+        const ico = svgIcon([
+          { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+          { tag: 'polyline', attrs: { points: '12 7 12 12 15 14' } },
+        ], 13, 1.85);
+        const addedWrap = document.createElement('span');
+        const addedTime = document.createElement('time');
+        addedTime.dateTime = new Date(acc.createdAt).toISOString();
+        addedTime.className = 'added-date-num';
+        addedTime.textContent = formatDateTimeFull(acc.createdAt);
+        addedWrap.append(document.createTextNode(`${t('account.meta.addedPrefix')} `), addedTime);
+        const nodes = [ico, addedWrap];
+        if (hasValidTimestamp(acc.updatedAt) && acc.updatedAt - acc.createdAt >= 60_000) {
+          const sep = document.createElement('span');
+          sep.className = 'account-time-sep';
+          sep.setAttribute('aria-hidden', 'true');
+          sep.textContent = '·';
+          const updWrap = document.createElement('span');
+          const updTime = document.createElement('time');
+          updTime.dateTime = new Date(acc.updatedAt).toISOString();
+          updTime.className = 'added-date-num';
+          updTime.textContent = formatDateTimeFull(acc.updatedAt);
+          updWrap.append(document.createTextNode(`${t('account.meta.updatedPrefix')} `), updTime);
+          nodes.push(sep, updWrap);
+        }
+        box.replaceChildren(...nodes);
+        box.hidden = false;
+      }
+
+      const platformCounts = new Map();
+      function accessibleName(acc) {
+        const name = acc.issuer || acc.account || t('common.accountFallback');
+        return platformCounts.get(getAccountPlatformInfo(acc).key) > 1 && acc.account ? name + ' · ' + acc.account : name;
+      }
       function buildAccountCard(acc) {
         const li = document.createElement('li');
         li.className = `account-card${acc.pinned ? ' is-pinned' : ''}`;
         li.dataset.id = acc.id;
 
-        const displayName = acc.issuer || acc.account || t('common.accountFallback');
+        const displayName = accessibleName(acc);
 
         // Left Column: Identity + Optional Password + Note + Tags/Reorder
         const cardMain = document.createElement('div');
@@ -20683,7 +21108,11 @@ var qrcode = function() {
           const listMeta = document.createElement('span');
           listMeta.className = 'list-meta';
           listMeta.textContent = listMetaParts.join(' · ');
+          listMeta.title = listMeta.textContent;
           issuerRow.appendChild(listMeta);
+        }
+        if (hasValidTimestamp(acc.createdAt)) {
+          issuerRow.appendChild(buildAddedTimeEl(acc.createdAt, 'list-added-time'));
         }
         idText.appendChild(issuerRow);
 
@@ -20716,7 +21145,9 @@ var qrcode = function() {
           accBtn.append(sub, accCopySlot);
           let accCopyTimer = null;
           accBtn.addEventListener('click', async () => {
+            const copyEpoch = appState.uiEpoch;
             const ok = await copyText(acc.account);
+            if (!uiActive(copyEpoch)) return;
             if (!ok) {
               showManualCopy(acc.account, t('manualCopy.genericDesc'));
               return;
@@ -20795,7 +21226,9 @@ var qrcode = function() {
 
           let pwdCopyTimer = null;
           const doCopyPwd = async () => {
+            const copyEpoch = appState.uiEpoch;
             const ok = await copyText(acc.password);
+            if (!uiActive(copyEpoch)) return;
             if (!ok) {
               showManualCopy(acc.password, t('manualCopy.genericDesc'));
               return;
@@ -20881,7 +21314,9 @@ var qrcode = function() {
 
           let tokCopyTimer = null;
           const doCopyTok = async () => {
+            const copyEpoch = appState.uiEpoch;
             const ok = await copyText(acc.refreshToken);
+            if (!uiActive(copyEpoch)) return;
             if (!ok) {
               showManualCopy(acc.refreshToken, t('manualCopy.genericDesc'));
               return;
@@ -20927,8 +21362,10 @@ var qrcode = function() {
             expBtn.addEventListener('click', () => {
               if (appState.expandedNotes.has(acc.id)) appState.expandedNotes.delete(acc.id);
               else appState.expandedNotes.add(acc.id);
-              renderAccounts();
-              $('accountsList').querySelector(`[data-id="${CSS.escape(acc.id)}"] .note-expand-btn`)?.focus({ preventScroll: true });
+              const open = appState.expandedNotes.has(acc.id);
+              p.classList.toggle('is-clamped', !open);
+              expBtn.setAttribute('aria-expanded', String(open));
+              expBtn.textContent = open ? t('common.collapse') : t('common.expand');
             });
             box.appendChild(expBtn);
           }
@@ -20965,11 +21402,17 @@ var qrcode = function() {
           tags.appendChild(meta);
         }
 
-        footer.appendChild(tags);
+        const hasTags = tags.childElementCount > 0;
+        const hasAddedTime = hasValidTimestamp(acc.createdAt);
+        if (hasTags) footer.appendChild(tags);
+        if (hasAddedTime) {
+          if (!hasTags) footer.classList.add('is-meta-only');
+          footer.appendChild(buildAddedTimeEl(acc.createdAt, 'card-added-time'));
+        }
 
         cardMain.append(identityBlock);
         if (noteEl) cardMain.append(noteEl);
-        if (tags.childElementCount) cardMain.append(footer);
+        if (hasTags || hasAddedTime) cardMain.append(footer);
 
         // Right Column: Actions + Hero Code + Countdown Ring + Next Code Preview
         const zone = document.createElement('div');
@@ -21054,6 +21497,7 @@ var qrcode = function() {
         li.append(cardMain, zone);
 
         appState.cardNodes.set(acc.id, {
+          node: li,
           acc,
           displayName,
           zoneEl: zone,
@@ -21070,10 +21514,12 @@ var qrcode = function() {
           lastExpiring: null,
         });
 
+        cardObserver?.observe(li);
         return li;
       }
 
       function showManualCopy(text, description) {
+        if (appState.locked || appState.locking) return;
         $('manualCopyDesc').textContent = description;
         $('manualCopyText').value = text;
         $('manualCopyDialog').showModal();
@@ -21108,12 +21554,13 @@ var qrcode = function() {
         if (['conflict', 'read-error'].includes(appState.storageState)) {
           // 对话框开着时底部提示不会显示，改在对话框里提醒
           const msg = t('toast.handleBannerInDialog');
-          if ($('settingsDialog').open) setInlineAlert($('settingsStatus'), msg, 'warn');
+          if ($('accountDialog').open) setErrorBox($('accountSaveError'), msg);
+          else if ($('settingsDialog').open) setInlineAlert($('settingsStatus'), msg, 'warn');
           else if ($('migrationDialog').open) setErrorBox($('migrationErrorBox'), msg);
           else showToast(t('toast.handleBannerFirst'));
           return false;
         }
-        return !appState.locked;
+        return !appState.locked && !appState.locking && !appState.cryptoTransitioning;
       }
       async function handleCopyOtp(acc, isNext = false) {
         let rawCode;
@@ -21123,24 +21570,36 @@ var qrcode = function() {
           showToast(t('toast.otpGenErr'));
           return;
         }
-        if (!await copyText(rawCode)) {
+        const copyEpoch = appState.uiEpoch;
+        const ok = await copyText(rawCode);
+        if (!uiActive(copyEpoch)) return;
+        if (!ok) {
           showManualCopy(rawCode, t('manualCopy.otpDesc', { name: acc.issuer || t('common.accountFallback'), cycle: t(isNext ? 'manualCopy.cycleNext' : 'manualCopy.cycleCurrent') }));
           return;
         }
         const entry = appState.cardNodes.get(acc.id);
         if (entry) {
-          entry.zoneEl.classList.add('is-copied');
-          entry.copyHint.textContent = t(isNext ? 'card.copiedNext' : 'card.copied');
-          clearTimeout(appState.copiedStates.get(acc.id));
-          appState.copiedStates.set(acc.id, setTimeout(() => {
-            entry.zoneEl.classList.remove('is-copied'); entry.copyHint.textContent = t('card.clickToCopy');
-          }, 1800));
+          if (isNext) {
+            const nextKey = `${acc.id}:next`;
+            entry.nextBtn.classList.add('is-copied');
+            clearTimeout(appState.copiedStates.get(nextKey));
+            appState.copiedStates.set(nextKey, setTimeout(() => {
+              entry.nextBtn.classList.remove('is-copied');
+            }, 1800));
+          } else {
+            entry.zoneEl.classList.add('is-copied');
+            entry.copyHint.textContent = t('card.copied');
+            clearTimeout(appState.copiedStates.get(acc.id));
+            appState.copiedStates.set(acc.id, setTimeout(() => {
+              entry.zoneEl.classList.remove('is-copied'); entry.copyHint.textContent = t('card.clickToCopy');
+            }, 1800));
+          }
         }
         showToast(t(isNext ? 'card.copiedNextOtpToast' : 'card.copiedOtpToast', { name: acc.issuer || t('common.accountFallback') }));
       }
       const comboCopyTimers = new WeakMap();
       async function handleCopyCombo(acc, triggerBtn = null, { modeOverride = null } = {}) {
-        const displayName = acc.issuer || acc.account || t('common.accountFallback');
+        const displayName = accessibleName(acc);
         const mode = modeOverride || appState.copyFmt.twoFaMode;
         const period = Math.max(5, Number(acc.period) || 30);
         let liveCode = null;
@@ -21156,7 +21615,10 @@ var qrcode = function() {
           remSec = period - (Math.floor(nowMs / 1000) % period);
         }
         const res = formatAccountCombo(acc, appState.copyFmt, { liveCode, modeOverride: mode });
-        if (!await copyText(res.text)) {
+        const copyEpoch = appState.uiEpoch;
+        const ok = await copyText(res.text);
+        if (!uiActive(copyEpoch)) return;
+        if (!ok) {
           showManualCopy(res.text, t('manualCopy.comboDesc', { name: displayName }));
           return false;
         }
@@ -21185,35 +21647,37 @@ var qrcode = function() {
         const ok = await showConfirm({ title: t('delete.title'), message: t('delete.msg', { name: acc.issuer || t('common.accountFallback'), accPart: formatAccountParen(acc.account) }), okText: t('delete.ok'), isDanger: true });
         if (!ok || !mutable()) return;
         const index = appState.accounts.findIndex(a => a.id === acc.id);
+        if (index < 0) return;
         hideRevealedPassword(acc.id);
         hideRevealedToken(acc.id);
         appState.accounts = appState.accounts.filter(a => a.id !== acc.id);
+        const identity = tokenIdentity(acc);
+        const existingPeers = new Set(appState.accounts.filter(a => tokenIdentity(a) === identity).map(a => a.id));
+        appState.undoStack.push({ acc, index, existingPeers, until: Date.now() + 25_000 });
+        const epoch = appState.uiEpoch;
         const saved = await saveVault();
+        if (!uiActive(epoch)) return;
+        refreshUndo();
         if (!saved) showToast(t('delete.unsavedToast'));
-        clearUndo();
-        const deletion = { acc, index, until: Date.now() + 10_000, timer: null };
-        appState.undoDeletion = deletion;
-        $('undoMessage').textContent = t('undo.deleted', { name: acc.issuer || t('common.accountFallback') });
-        $('undoBar').hidden = false;
-        const tick = () => {
-          const left = Math.max(0, Math.ceil((deletion.until - Date.now()) / 1000));
-          $('undoCountdown').textContent = t('undo.countdown', { sec: left });
-          if (!left) clearUndo();
-        };
-        deletion.timer = setInterval(tick, 250); tick(); renderAll();
+        renderAll();
       }
       async function undoDelete() {
-        if (!appState.undoDeletion || !mutable()) return;
-        if (Date.now() >= appState.undoDeletion.until) { clearUndo(); showToast(t('undo.expired')); return; }
-        const { acc, index } = appState.undoDeletion;
-        clearUndo();
-        if (appState.accounts.some(a => a.id === acc.id || tokenIdentity(a) === tokenIdentity(acc))) {
+        if (!mutable()) return;
+        refreshUndo();
+        const deletion = appState.undoStack.pop();
+        if (!deletion) { showToast(t('undo.expired')); return; }
+        const { acc, index } = deletion;
+        refreshUndo();
+        const identity = tokenIdentity(acc);
+        if (appState.accounts.some(a => a.id === acc.id || (!deletion.existingPeers.has(a.id) && tokenIdentity(a) === identity))) {
           showToast(t('undo.exists'));
           return;
         }
         const safeIdx = Math.max(0, Math.min(index, appState.accounts.length));
         appState.accounts.splice(safeIdx, 0, acc);
-        if (!await saveVault()) { renderAll(); return; }
+        const epoch = appState.uiEpoch;
+        if (!await saveVault()) { if (uiActive(epoch)) renderAll(); return; }
+        if (!uiActive(epoch)) return;
         renderAll(); showToast(t('undo.restored'));
       }
       function setExportFeedback(msg, isSuccess = false) {
@@ -21222,6 +21686,7 @@ var qrcode = function() {
         el.classList.toggle('is-success', Boolean(msg && isSuccess));
       }
       function openBackup() {
+        if (appState.locked || appState.locking) return;
         $('exportPwdInput').value = '';
         $('exportPwdConfirm').value = ''; $('exportPwdConfirm').type = 'password';
         resetPasswordToggle($('toggleExportPwdBtn'), $('exportPwdInput'));
@@ -21237,12 +21702,120 @@ var qrcode = function() {
         document.querySelector(`input[name="importMode"][value="${recovery ? 'replace' : 'merge'}"]`).checked = true;
         $('exportEncryptedBtn').disabled = recovery;
         $('exportPlainBtn').disabled = recovery;
+        $('verifyFile').disabled = recovery;
+        $('verifyFilePicker').classList.toggle('is-disabled', recovery);
+        if (recovery) resetVerification();
         appState.backupTextScope = 'all';
         setBackupTextFeedback('');
         syncBackupTextUi();
         $('backupSummary') && syncBackupSummaryUi();
         $('backupDialog').showModal();
       }
+      let verifySeq = 0;
+      let verifyData = null;
+      function resetVerification() {
+        verifySeq++;
+        verifyData = null;
+        $('verifyFileName').textContent = t('backup.import.filePlaceholder');
+        $('verifyFilePicker')?.classList.remove('has-file');
+        $('verifyPwd').value = '';
+        resetPasswordToggle($('toggleVerifyPwdBtn'), $('verifyPwd'));
+        $('verifyPwdWrap').hidden = true;
+        $('verifyBtn').disabled = true;
+        $('verifyResult').textContent = '';
+      }
+      function clearBackupInputs() {
+        invalidateImport();
+        resetImportFile();
+        appState.pendingImportData = null;
+        $('importRows').replaceChildren();
+        $('previewImportBtn').disabled = true;
+        $('importDecryptField').hidden = true;
+        $('importPwdInput').value = '';
+        $('exportPwdInput').value = '';
+        $('exportPwdConfirm').value = '';
+        $('verifyFile').value = '';
+        setInlineAlert($('importPlainWarning'), '');
+        setErrorBox($('importErrorBox'), '');
+        $('verifyBackupDetails').open = false;
+        resetVerification();
+      }
+      $('backupDialog').addEventListener('close', () => {
+        if (!$('backupDialog').open) clearBackupInputs();
+      });
+      $('verifyFile').addEventListener('change', async () => {
+        resetVerification();
+        const file = $('verifyFile').files[0];
+        if (!file) return;
+        $('verifyFileName').textContent = file.name;
+        $('verifyFilePicker')?.classList.add('has-file');
+        const seq = verifySeq;
+        try {
+          const data = JSON.parse(await file.text());
+          if (seq !== verifySeq || !$('backupDialog').open) return;
+          if (data?.encrypted === true) validateEnvelope(data);
+          else if (!Array.isArray(data?.accounts)) throw new VaultDataError(t('err.backupAccounts'));
+          verifyData = data;
+          $('verifyPwdWrap').hidden = data.encrypted !== true;
+          $('verifyBtn').disabled = false;
+          if (data.encrypted) $('verifyPwd').focus();
+        } catch (error) {
+          if (seq === verifySeq) $('verifyResult').textContent = error instanceof VaultDataError ? error.message : t('err.backupAccounts');
+        }
+      });
+      function compareBackup(payload, current) {
+        if (!Array.isArray(payload?.accounts) || (payload.version !== undefined && payload.version !== 1)) {
+          throw new VaultDataError(t('err.backupAccountsOrVer'));
+        }
+        const byId = new Map(), legacyByToken = new Map();
+        let invalid = 0, added = 0, changed = 0;
+        payload.accounts.forEach((value, index) => {
+          try {
+            const a = validateAccount(value, index);
+            // Backups without IDs get fresh IDs during validation. Match each legacy entry only once.
+            if (!value.id) {
+              const identity = tokenIdentity(a);
+              if (!legacyByToken.has(identity)) legacyByToken.set(identity, []);
+              legacyByToken.get(identity).push(a);
+              return;
+            }
+            if (byId.has(a.id)) { invalid++; return; }
+            byId.set(a.id, a);
+          } catch (error) {
+            if (!(error instanceof VaultDataError)) throw error;
+            invalid++;
+          }
+        });
+        // Like replacement, compare distinct historical records by ID even if their tokens match.
+        for (const a of current) {
+          const prev = byId.get(a.id) || legacyByToken.get(tokenIdentity(a))?.pop();
+          if (!prev) { added++; continue; }
+          if (JSON.stringify(credentialFields(prev)) !== JSON.stringify(credentialFields(a))) changed++;
+        }
+        return { backup: payload.accounts.length, current: current.length, added, changed, invalid };
+      }
+      $('verifyPwd').addEventListener('input', () => {
+        verifySeq++;
+        $('verifyBtn').disabled = !verifyData;
+        $('verifyResult').textContent = '';
+      });
+      $('verifyBtn').addEventListener('click', async () => {
+        if (!verifyData) return;
+        const seq = ++verifySeq;
+        $('verifyBtn').disabled = true;
+        try {
+          const result = verifyData.encrypted === true ? await decryptEnvelope(verifyData, $('verifyPwd').value) : null;
+          result?.keyBytes.fill(0);
+          if (seq !== verifySeq || !$('backupDialog').open) return;
+          const stats = compareBackup(result ? result.data : verifyData, appState.accounts);
+          $('verifyResult').textContent = t('verify.stats', stats);
+        } catch (error) {
+          if (seq === verifySeq) $('verifyResult').textContent = error instanceof VaultDataError ? error.message : t('err.decryptCorrupt');
+        } finally {
+          if (seq === verifySeq) $('verifyBtn').disabled = false;
+        }
+      });
+
       let importPreviewSeq = 0;
       function invalidateImport() {
         importPreviewSeq++;
@@ -21265,7 +21838,7 @@ var qrcode = function() {
         const skip = skipped === 1 ? t('migration.skippedDupOne') : t('migration.skippedDup', { skipped });
         return t('migration.importedWithSkipped', { base, skip });
       }
-      const tokenIdentity = account => [account.secret, account.algorithm, account.digits, account.period].join(':');
+      const tokenIdentity = account => [base32Encode(base32Decode(account.secret)), account.algorithm, account.digits, account.period].join(':');
       async function previewImport() {
         invalidateImport(); setErrorBox($('importErrorBox'), '');
         const seq = ++importPreviewSeq;
@@ -21281,7 +21854,8 @@ var qrcode = function() {
           let duplicate = 0, invalid = 0;
           payload.accounts.forEach((value, index) => {
             try {
-              const account = validateAccount(value, index), identity = tokenIdentity(account);
+              const account = validateAccount(value, index);
+              const identity = mode === 'merge' ? tokenIdentity(account) : account.id;
               const name = account.issuer + (account.account ? ` · ${account.account}` : '');
               if (seen.has(identity)) { duplicate++; rows.push({ text: t('backup.import.rowDup', { name }), cls: 'is-dup' }); }
               else { seen.add(identity); valid.push(account); rows.push({ text: t('backup.import.rowValid', { name }), cls: 'is-valid' }); }
@@ -21291,6 +21865,7 @@ var qrcode = function() {
             }
           });
           appState.importPreview = { valid, duplicate, invalid, mode };
+          setInlineAlert($('importPlainWarning'), data.encrypted === true && !appState.encryptedMode ? t('backup.plainWarning') : '', 'warn');
           $('importSummary').textContent = t('backup.import.summary', { valid: valid.length, dup: duplicate, invalid });
           $('importRows').replaceChildren(...rows.map(({ text, cls }) => { const li = document.createElement('li'); li.className = cls; li.textContent = text; return li; }));
           $('allowPartialWrap').hidden = invalid === 0;
@@ -21304,32 +21879,50 @@ var qrcode = function() {
         }
       }
       async function runImport() {
+        if (appState.locked || appState.locking || appState.cryptoTransitioning) return;
         if (appState.storageState === 'conflict') { setErrorBox($('importErrorBox'), t('toast.handleBannerInDialog')); return; }
         const preview = appState.importPreview;
         if (!preview || (preview.invalid && (preview.valid.length === 0 || !$('allowPartialImport').checked))) return;
         if (preview.mode === 'replace') {
           if (!await showConfirm({ title: t('backup.import.replaceTitle'), message: t('backup.import.replaceMsg', { valid: preview.valid.length, invalidNote: preview.invalid ? t('backup.import.replaceInvalidNote', { invalid: preview.invalid }) : '' }), okText: t('backup.import.replaceOk'), isDanger: true })) return;
           if (appState.storageState === 'conflict') { setErrorBox($('importErrorBox'), t('toast.handleBannerInDialog')); return; }
-          clearUndo();
+          if (preview !== appState.importPreview || appState.locked || appState.locking || appState.cryptoTransitioning) return;
         }
         const usedIds = new Set(preview.mode === 'merge' ? appState.accounts.map(a => a.id) : []);
         const imported = preview.valid.map(account => {
           const id = usedIds.has(account.id) ? uid() : account.id; usedIds.add(id);
           return { ...account, id };
         });
+        invalidateImport();
+        if (preview.mode === 'replace') wipeSensitiveUiState();
         appState.accounts = preview.mode === 'replace' ? imported : [...appState.accounts, ...imported];
         if (appState.accounts.some(a => !a.isDemo)) appState.demoDismissed = true;
+        const epoch = appState.uiEpoch;
         const saved = await saveVault({ recovery: appState.storageState === 'read-error' });
+        if (!uiActive(epoch)) return;
         renderAll();
         if (!saved) { setErrorBox($('importErrorBox'), t('backup.import.unsavedErr')); return; }
         $('backupDialog').close();
         showToast(formatBackupImportToast(imported.length, preview.duplicate, preview.invalid));
       }
 
+      const visibleCards = new Set();
+      const cardObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(changes => {
+        for (const { target, isIntersecting } of changes) {
+          const entry = appState.cardNodes.get(target.dataset.id);
+          if (entry?.node !== target) continue;
+          if (isIntersecting) visibleCards.add(entry);
+          else visibleCards.delete(entry);
+        }
+        tickOtpUpdates(false);
+      }, { rootMargin: '200px' }) : null;
       function renderAccounts() {
         const listEl = $('accountsList');
         const emptyEl = $('emptyState');
+        platformCounts.clear();
         appState.cardNodes.clear();
+        visibleCards.clear();
+        cardObserver?.disconnect();
         pwdRevealSync.clear();
         tokenRevealSync.clear();
 
@@ -21343,6 +21936,10 @@ var qrcode = function() {
 
         listEl.dataset.view = appState.viewMode;
         const visible = getFilteredSortedAccounts();
+        for (const acc of appState.accounts) {
+          const key = getAccountPlatformInfo(acc).key;
+          platformCounts.set(key, (platformCounts.get(key) || 0) + 1);
+        }
         // 搜索时在搜索框右侧显示匹配个数；桌面上提示回车可复制第一个
         const searching = Boolean(appState.searchQuery.trim()) && visible.length > 0;
         $('searchCount').hidden = !searching;
@@ -21418,20 +22015,23 @@ var qrcode = function() {
       // ================= LIVE OTP TICKER =================
       let lastPreviewSec = -1;
       function tickOtpUpdates(force = false) {
-        if (appState.locked || document.visibilityState !== 'visible') return;
+        if (appState.locked || appState.locking || document.visibilityState !== 'visible') return;
         const now = Date.now();
         const epochSec = Math.floor(now / 1000);
-        for (const entry of appState.cardNodes.values()) {
+        for (const entry of force || !cardObserver ? appState.cardNodes.values() : visibleCards) {
           const { acc, displayName, zoneEl, codeBtn, digitsEl, nextBtn, nextDigits, ringProg, ringSec, circumference } = entry;
           const period = Math.max(5, Number(acc.period) || 30);
           const step = Math.floor(epochSec / period);
           const remMs = period * 1000 - (now % (period * 1000));
           const remSec = Math.max(1, Math.ceil(remMs / 1000));
           if (force || entry.lastStep !== step) {
+            const reuse = step === entry.lastStep + 1 && entry.lastNextCode;
             entry.lastStep = step;
+            entry.lastNextCode = null;
             try {
-              const code = generateTOTP({ ...acc, period, timestampMs: now, stepOffset: 0 });
+              const code = reuse || generateTOTP({ ...acc, period, timestampMs: now, stepOffset: 0 });
               const nxt = generateTOTP({ ...acc, period, timestampMs: now, stepOffset: 1 });
+              entry.lastNextCode = nxt;
               codeBtn.dataset.rawCode = code;
               digitsEl.textContent = formatOtpCode(code);
               nextDigits.textContent = formatOtpCode(nxt);
@@ -21445,12 +22045,15 @@ var qrcode = function() {
               nextBtn.setAttribute('aria-label', t('card.copyNextAria', { name: displayName }));
             }
           }
-          const ratio = Math.max(0, Math.min(1, remMs / (period * 1000)));
+          if (!reducedMotion.matches || entry.lastRemSec !== remSec) {
+            const ratio = Math.max(0, Math.min(1, remMs / (period * 1000)));
+            ringProg.setAttribute('stroke-dashoffset', String(circumference * (1 - ratio)));
+          }
           if (entry.lastRemSec !== remSec) {
             entry.lastRemSec = remSec;
             ringSec.textContent = `${remSec}s`;
           }
-          ringProg.setAttribute('stroke-dashoffset', String(circumference * (1 - ratio)));
+
           const expiring = remSec <= 5;
           if (entry.lastExpiring !== expiring) {
             entry.lastExpiring = expiring;
@@ -21466,28 +22069,20 @@ var qrcode = function() {
       setInterval(() => tickOtpUpdates(false), 120);
 
       // Auto-lock activity monitor & visibility resync
-      const bumpActivity = () => { appState.lastActivityAt = Date.now(); };
-      ['pointerdown', 'keydown', 'scroll'].forEach((ev) => window.addEventListener(ev, bumpActivity, { passive: true }));
-
-      setInterval(() => {
-        if (appState.encryptedMode && !appState.locked && appState.autoLockMin > 0) {
-          if (Date.now() - appState.lastActivityAt >= appState.autoLockMin * 60_000) {
-            openLockScreen({ reason: t('lock.reason.autoLock') });
-          }
-        }
-      }, 15_000);
-
+      function checkAutoLock() {
+        if (appState.locked || appState.locking) return true;
+        if (!appState.encryptedMode || !appState.autoLockMin ||
+            Date.now() - appState.lastActivityAt < appState.autoLockMin * 60_000) return false;
+        openLockScreen({ reason: t('lock.reason.autoLock') });
+        return true;
+      }
+      const bumpActivity = () => { if (!checkAutoLock()) appState.lastActivityAt = Date.now(); };
+      ['pointerdown', 'keydown', 'scroll'].forEach(ev => window.addEventListener(ev, bumpActivity, { passive: true, capture: true }));
+      ['focus', 'pageshow'].forEach(ev => window.addEventListener(ev, checkAutoLock));
+      setInterval(checkAutoLock, 15_000);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') hideAllRevealedPasswords();
-        if (document.visibilityState === 'visible') {
-          if (appState.encryptedMode && !appState.locked && appState.autoLockMin > 0) {
-            if (Date.now() - appState.lastActivityAt >= appState.autoLockMin * 60_000) {
-              openLockScreen({ reason: t('lock.reason.autoLock') });
-              return;
-            }
-          }
-          tickOtpUpdates(true);
-        }
+        if (document.visibilityState === 'hidden') resetSensitiveVisibility();
+        else if (!checkAutoLock()) tickOtpUpdates(true);
       });
 
       // ================= ACCOUNT MUTATIONS =================
@@ -21590,8 +22185,11 @@ var qrcode = function() {
       }
 
       function openAccountDialog(acc = null, focusNote = false) {
+        if (appState.locked || appState.locking) return;
         if (!mutable()) return;
         appState.editingId = acc ? acc.id : null;
+        const titleIcon = acc ? ACTION_ICONS.edit() : [{ tag: 'path', attrs: { d: 'M12 5v14M5 12h14' } }];
+        $('accountDialog').querySelector('.dialog-title-badge').replaceChildren(svgIcon(titleIcon, 15, 2));
         const form = $('accountForm');
         form.reset();
         setErrorBox($('accountSaveError'), '');
@@ -21643,6 +22241,7 @@ var qrcode = function() {
         updateIssuerIconPreview();
         renderGroupQuickChips();
         updateAccountLivePreview();
+        renderAccountCreatedMeta(acc);
         clearBatchTextBanner();
 
         showAccountStep(Boolean(acc));
@@ -21818,21 +22417,25 @@ var qrcode = function() {
       }
 
       async function handleQrImageBlob(blob) {
+        const epoch = appState.uiEpoch;
+        if (!uiActive(epoch)) return;
         const msgBox = $('qrParseMsg');
         try {
           const text = await decodeQrFromImageBlob(blob);
+          if (!uiActive(epoch) || !mutable()) return;
           if (!$('accountDialog').open && !/^otpauth-migration:\/\//i.test(text)) {
             openAccountDialog(null);
           }
-          $('smartImportInput').value = text;
           const kind = applyParsedTextToForm(text);
+          if (kind && kind !== 'error' && kind !== 'migration') $('smartImportInput').value = text;
           if (kind === 'base32') {
             showAccountStep(true);
             $('accIssuer').focus();
           } else if (!kind) {
-            setErrorBox(msgBox, t('account.import.qrInvalid', { snippet: text.slice(0, 80) }));
+            setErrorBox(msgBox, t('account.import.qrInvalid'));
           }
         } catch (err) {
+          if (!uiActive(epoch) || !mutable()) return;
           if (!$('accountDialog').open) openAccountDialog(null);
           setErrorBox(msgBox, err.message);
         }
@@ -21840,6 +22443,7 @@ var qrcode = function() {
 
       // ================= MIGRATION BATCH IMPORT DIALOG =================
       function openMigrationDialog(items, { source = 'migration' } = {}) {
+        if (appState.locked || appState.locking) return;
         appState.pendingMigrationItems = items;
         appState.migrationSource = source;
         const supportedCount = items.filter((i) => i.supported).length;
@@ -21859,7 +22463,7 @@ var qrcode = function() {
           const cb = document.createElement('input');
           cb.type = 'checkbox';
           cb.dataset.migIdx = String(idx);
-          cb.checked = item.supported;
+          cb.checked = item.supported && !item.ambiguous;
           cb.disabled = !item.supported;
 
           const badge = document.createElement('div');
@@ -21894,6 +22498,10 @@ var qrcode = function() {
           const subLine = document.createElement('div');
           subLine.className = 'field-hint';
           subLine.textContent = item.supported ? t('migration.itemMeta', { digits: item.digits, algo: item.algorithm }) : t('migration.itemUnsupported', { reason: item.reason });
+          if (item.ambiguous) {
+            subLine.textContent += ' · ' + t('migration.review');
+            subLine.classList.add('is-warn');
+          }
           info.appendChild(subLine);
           left.append(cb, badge, info);
 
@@ -21906,7 +22514,7 @@ var qrcode = function() {
               codeBadge.textContent = t('common.invalid');
             }
           } else {
-            codeBadge.textContent = item.reason;
+            codeBadge.hidden = true;
           }
 
           row.append(left, codeBadge);
@@ -21920,6 +22528,7 @@ var qrcode = function() {
       let qrCopyTimer = null;
       let qrComboCopyTimer = null;
       function openQrDialog(acc) {
+        if (appState.locked || appState.locking) return;
         appState.currentQrAccount = acc;
         appState.currentQrUri = buildOtpAuthUri(acc);
         appState.currentQrIssuer = acc.issuer || '';
@@ -21973,7 +22582,7 @@ var qrcode = function() {
         if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter' && e.shiftKey) {
           e.preventDefault();
-          if (appState.locked) return;
+          if (!appState.searchQuery.trim() || appState.locked) return;
           const first = getFilteredSortedAccounts()[0];
           if (first) handleCopyCombo(first);
         }
@@ -22224,7 +22833,7 @@ var qrcode = function() {
           cancelDragSort();
           return;
         }
-        if (e.isComposing || appState.locked) return;
+        if (e.isComposing || appState.locked || appState.locking) return;
         const activeTag = document.activeElement?.tagName;
         const inField = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
         const modalOpen = Boolean(document.querySelector('dialog[open]'));
@@ -22240,7 +22849,7 @@ var qrcode = function() {
 
       // Global paste for QR screenshots & otpauth links
       document.addEventListener('paste', (e) => {
-        if (appState.locked || ['conflict', 'read-error'].includes(appState.storageState)) return;
+        if (appState.locked || appState.locking || ['conflict', 'read-error'].includes(appState.storageState)) return;
         const openDialog = document.querySelector('dialog[open]');
         const items = [...(e.clipboardData?.items || [])];
         const imgItem = items.find((it) => it.type.startsWith('image/'));
@@ -22298,11 +22907,8 @@ var qrcode = function() {
       function countAccountLines(text) {
         const raw = String(text || '');
         if (/\r?\n\s*\r?\n/.test(raw)) {
-          const blocks = raw.split(/\r?\n\s*\r?\n+/).map((b) => b.trim()).filter(Boolean);
-          if (blocks.length >= 2) {
-            const blockHits = blocks.filter((b) => /^otpauth:\/\//i.test(b) || parseDelimitedAccountText(b)).length;
-            if (blockHits >= 2) return blockHits;
-          }
+          const items = parseBatchDelimitedText(raw);
+          if (items.length >= 2 && items.some(item => item.supported)) return items.length;
         }
         const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
         if (lines.length < 2) return 0;
@@ -22316,14 +22922,15 @@ var qrcode = function() {
         if (banner) banner.hidden = true;
       }
       function rejectMultiAccount(count, rawText = '') {
-        setErrorBox($('qrParseMsg'), t('account.import.multiLineErr', { count }));
+        setErrorBox($('qrParseMsg'), '');
         const parsedItems = rawText ? parseBatchDelimitedText(rawText) : [];
-        if (parsedItems.length >= 2) {
+        if (parsedItems.some(item => item.supported && (parsedItems.length > 1 || item.ambiguous))) {
           appState.pendingBatchTextItems = parsedItems;
           $('batchTextImportDesc').textContent = t('account.import.batchDesc', { count: parsedItems.length });
           $('openBatchTextImportBtn').textContent = t('account.import.batchBtn', { count: parsedItems.length });
           $('batchTextImportBanner').hidden = false;
         } else {
+          setErrorBox($('qrParseMsg'), t('account.import.multiLineErr', { count }));
           clearBatchTextBanner();
         }
       }
@@ -22340,7 +22947,9 @@ var qrcode = function() {
           return;
         }
         // 文字要等浏览器插入输入框之后才读得到
+        const epoch = appState.uiEpoch;
         setTimeout(() => {
+          if (!uiActive(epoch)) return;
           if (!$('accountDialog').open || appState.importStage) return;
           if (looksConfidentImport($('smartImportInput').value.trim())) continueImport();
         }, 0);
@@ -22413,6 +23022,7 @@ var qrcode = function() {
       bindPasswordToggle($('toggleAccRefreshTokenBtn'), $('accRefreshToken'));
       bindPasswordToggle($('toggleExportPwdBtn'), $('exportPwdInput'));
       bindPasswordToggle($('toggleImportPwdBtn'), $('importPwdInput'));
+      bindPasswordToggle($('toggleVerifyPwdBtn'), $('verifyPwd'));
       bindPasswordToggle($('toggleCurrentMasterPwdBtn'), $('currentMasterPwd'));
       bindPasswordToggle($('toggleNewMasterPwdBtn'), $('newMasterPwd'));
       bindPasswordToggle($('toggleUnlockPwdBtn'), $('unlockPwdInput'));
@@ -22442,8 +23052,8 @@ var qrcode = function() {
       // Save Account Submit
       $('accountForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!mutable()) return;
         if (!appState.importStage) { continueImport(); return; }
-        if (appState.locked || appState.storageState === 'read-error') return;
         setErrorBox($('accountSaveError'), '');
         const firstRealAccount = !appState.accounts.some(a => !a.isDemo);
         const issuerEl = $('accIssuer');
@@ -22520,7 +23130,9 @@ var qrcode = function() {
           appState.accounts = [...appState.accounts, record];
         }
 
+        const epoch = appState.uiEpoch;
         const saved = await saveVault();
+        if (!uiActive(epoch)) return;
         if (!saved) {
           appState.editingId = record.id;
           showAccountStep(true);
@@ -22592,7 +23204,12 @@ var qrcode = function() {
           added++;
         }
         appState.accounts = [...appState.accounts, ...additions];
-        if (!await saveVault()) {
+        if (added) appState.demoDismissed = true;
+        const hint = !appState.encryptedMode && !readPreference('PWD_HINT') && additions.some(a => a.password || a.refreshToken);
+        const epoch = appState.uiEpoch;
+        const saved = await saveVault();
+        if (!uiActive(epoch)) return;
+        if (!saved) {
           $('migrationDialog').close();
           renderAll();
           showToast(t('migration.unsavedToast'));
@@ -22600,7 +23217,9 @@ var qrcode = function() {
         }
         $('migrationDialog').close('import');
         renderAll();
-        showToast(formatMigrationToast(added, skipped));
+        if (hint) writePreference('PWD_HINT', '1');
+        const message = formatMigrationToast(added, skipped);
+        showToast(hint ? message + ' · ' + t('account.savedPwdHint') : message);
       });
 
       // QR Dialog Buttons
@@ -22613,7 +23232,9 @@ var qrcode = function() {
           : t('qr.hiddenPreview', { issuer: appState.currentQrIssuer || '' });
       });
       $('copyQrUriBtn').addEventListener('click', async () => {
+        const copyEpoch = appState.uiEpoch;
         const ok = await copyText(appState.currentQrUri);
+        if (!uiActive(copyEpoch)) return;
         if (!ok) {
           showManualCopy(appState.currentQrUri, t('manualCopy.uriDesc'));
           return;
@@ -22630,7 +23251,9 @@ var qrcode = function() {
         const acc = appState.currentQrAccount;
         if (!acc) return;
         const { text } = formatAccountCombo(acc, appState.copyFmt, { modeOverride: 'secret' });
+        const copyEpoch = appState.uiEpoch;
         const ok = await copyText(text);
+        if (!uiActive(copyEpoch)) return;
         if (!ok) {
           showManualCopy(text, t('manualCopy.comboDesc', { name: acc.issuer || acc.account || t('common.accountFallback') }));
           return;
@@ -22679,10 +23302,14 @@ var qrcode = function() {
         if (password.length < 8) { setExportFeedback(t('backup.export.pwdShortErr')); $('exportPwdInput').focus(); return; }
         if (password !== $('exportPwdConfirm').value) { setExportFeedback(t('backup.export.pwdMismatchErr')); $('exportPwdConfirm').focus(); return; }
         const at = new Date().toISOString();
+        const exportRevision = revisionFor(credentialDigest(appState.accounts));
         const payload = { version: 1, exportedAt: at, accounts: structuredClone(appState.accounts), demoDismissed: appState.demoDismissed };
-        const { envelope } = await encryptEnvelope(payload, password);
+        const epoch = appState.uiEpoch;
+        const { envelope, keyBytes } = await encryptEnvelope(payload, password);
+        keyBytes.fill(0);
+        if (!uiActive(epoch) || !$('backupDialog').open) return;
         downloadJson({ app: '2fa-vault', ...envelope }, `2fa-vault-backup-${localDateStamp()}.2favault.json`);
-        if (appState.storageState === 'ready' && !appState.dirty) await saveVault({ exportAt: at });
+        if (appState.storageState === 'ready' && !appState.dirty) await saveVault({ exportAt: at, exportRevision });
         $('backupSummary') && syncBackupSummaryUi();
         setExportFeedback(t('backup.export.encryptedOk'), true);
       }));
@@ -22690,8 +23317,9 @@ var qrcode = function() {
         setExportFeedback('');
         if (!await showConfirm({ title: t('backup.export.plainConfirmTitle'), message: t('backup.export.plainConfirmMsg'), okText: t('backup.export.plainConfirmOk'), isDanger: true })) return;
         const at = new Date().toISOString();
+        const exportRevision = revisionFor(credentialDigest(appState.accounts));
         downloadJson({ app: '2fa-vault', version: 1, encrypted: false, exportedAt: at, accounts: structuredClone(appState.accounts), demoDismissed: appState.demoDismissed }, `2fa-vault-plain-${localDateStamp()}.json`);
-        if (appState.storageState === 'ready' && !appState.dirty) await saveVault({ exportAt: at });
+        if (appState.storageState === 'ready' && !appState.dirty) await saveVault({ exportAt: at, exportRevision });
         $('backupSummary') && syncBackupSummaryUi();
         setExportFeedback(t('backup.export.plainOk'), true);
       });
@@ -22715,7 +23343,7 @@ var qrcode = function() {
       function getBackupTextTargets() {
         const hasFilter = Boolean(appState.searchQuery.trim() || appState.activeFilter !== 'all');
         if (hasFilter && appState.backupTextScope === 'filtered') return getFilteredSortedAccounts();
-        return [...appState.accounts].sort((a, b) => (Boolean(b.pinned) - Boolean(a.pinned)) || ((a.order ?? 0) - (b.order ?? 0)));
+        return getFilteredSortedAccounts(true);
       }
       function syncBackupTextUi() {
         const total = appState.accounts.length;
@@ -22737,12 +23365,16 @@ var qrcode = function() {
             btn.setAttribute('aria-checked', String(btn.dataset.backupTextScope === appState.backupTextScope));
           });
         }
-        $('backupTextFormatPreview').textContent = t('backup.text.formatLine', {
+        syncRadioTabs();
+        $('openCopyFmtFromBackupBtn').hidden = appState.backupTextMode === 'uri';
+        $('backupTextFormatPreview').textContent = appState.backupTextMode === 'uri' ? t('backup.text.uriDesc') : t('backup.text.formatLine', {
           fmt: formatCopyFmtSummary(appState.copyFmt, appState.backupTextMode),
         });
         const codeWarn = $('backupTextCodeWarn');
         if (appState.backupTextMode === 'code') {
           setInlineAlert(codeWarn, t('backup.text.codeWarn'), 'warn');
+        } else if (appState.backupTextMode === 'secret' && targets.some(a => a.algorithm !== 'SHA1' || a.digits !== 6 || a.period !== 30)) {
+          setInlineAlert(codeWarn, t('backup.text.params'), 'warn');
         } else {
           setInlineAlert(codeWarn, '');
         }
@@ -22751,6 +23383,7 @@ var qrcode = function() {
         $('exportTxtListBtn').disabled = disabled;
       }
       function buildBatchExportText(targets, mode) {
+        if (mode === 'uri') return targets.map(buildOtpAuthUri).join('\n');
         const nowMs = Date.now();
         const joiner = appState.copyFmt.delimiter === 'newline' ? '\n\n' : '\n';
         return targets.map((acc) => {
@@ -22767,7 +23400,7 @@ var qrcode = function() {
       }
       document.querySelectorAll('[data-backup-text-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          appState.backupTextMode = btn.dataset.backupTextMode === 'code' ? 'code' : 'secret';
+          appState.backupTextMode = btn.dataset.backupTextMode;
           setBackupTextFeedback('');
           syncBackupTextUi();
         });
@@ -22793,13 +23426,16 @@ var qrcode = function() {
         const mode = appState.backupTextMode;
         const okConfirm = await showConfirm({
           title: t('backup.text.confirmTitle'),
-          message: t(mode === 'secret' ? 'backup.text.confirmSecretMsg' : 'backup.text.confirmCodeMsg', { count: targets.length }),
+          message: t(mode === 'uri' ? 'backup.text.uriConfirm' : mode === 'secret' ? 'backup.text.confirmSecretMsg' : 'backup.text.confirmCodeMsg', { count: targets.length }),
           okText: t('backup.text.confirmCopyOk'),
           isDanger: true,
         });
-        if (!okConfirm) return;
+        if (!okConfirm || appState.locking || appState.locked) return;
         const output = buildBatchExportText(targets, mode);
-        if (!await copyText(output)) {
+        const copyEpoch = appState.uiEpoch;
+        const ok = await copyText(output);
+        if (!uiActive(copyEpoch)) return;
+        if (!ok) {
           showManualCopy(output, t('manualCopy.batchTextDesc'));
           return;
         }
@@ -22812,11 +23448,11 @@ var qrcode = function() {
         const mode = appState.backupTextMode;
         const okConfirm = await showConfirm({
           title: t('backup.text.confirmTitle'),
-          message: t(mode === 'secret' ? 'backup.text.confirmSecretMsg' : 'backup.text.confirmCodeMsg', { count: targets.length }),
+          message: t(mode === 'uri' ? 'backup.text.uriConfirm' : mode === 'secret' ? 'backup.text.confirmSecretMsg' : 'backup.text.confirmCodeMsg', { count: targets.length }),
           okText: t('backup.text.confirmExportOk'),
           isDanger: true,
         });
-        if (!okConfirm) return;
+        if (!okConfirm || appState.locking || appState.locked) return;
         const output = buildBatchExportText(targets, mode);
         downloadTextFile(output, `2fa-vault-list-${localDateStamp()}.txt`);
         setBackupTextFeedback(t('backup.text.exportedOk', { count: targets.length }), true);
@@ -22830,25 +23466,36 @@ var qrcode = function() {
         $('importFileName').textContent = file ? file.name : t('backup.import.filePlaceholder');
         $('importFilePicker').classList.toggle('has-file', Boolean(file));
       }
-      const filePicker = $('importFilePicker');
-      filePicker.addEventListener('dragover', (event) => { event.preventDefault(); filePicker.classList.add('is-dragover'); });
-      filePicker.addEventListener('dragleave', () => filePicker.classList.remove('is-dragover'));
-      filePicker.addEventListener('drop', (event) => {
-        event.preventDefault();
-        filePicker.classList.remove('is-dragover');
-        if (!event.dataTransfer?.files?.length) return;
-        $('importFileInput').files = event.dataTransfer.files;
-        $('importFileInput').dispatchEvent(new Event('change'));
-      });
+      function bindFileDrop(pickerEl, inputEl, canDrop = () => true) {
+        pickerEl.addEventListener('dragover', event => {
+          event.preventDefault();
+          pickerEl.classList.toggle('is-dragover', canDrop());
+        });
+        pickerEl.addEventListener('dragleave', () => pickerEl.classList.remove('is-dragover'));
+        pickerEl.addEventListener('drop', event => {
+          event.preventDefault();
+          pickerEl.classList.remove('is-dragover');
+          if (!canDrop() || !event.dataTransfer?.files?.length) return;
+          inputEl.files = event.dataTransfer.files;
+          inputEl.dispatchEvent(new Event('change'));
+        });
+      }
+      bindFileDrop($('importFilePicker'), $('importFileInput'));
+      bindFileDrop($('verifyFilePicker'), $('verifyFile'), () => !$('verifyFile').disabled && appState.storageState !== 'read-error');
       $('importFileInput').addEventListener('change', async () => {
         syncImportFileName();
         invalidateImport(); setErrorBox($('importErrorBox'), '');
         $('previewImportBtn').disabled = true;
         appState.pendingImportData = null;
+        const seq = importPreviewSeq;
+        $('importPwdInput').value = '';
+        $('importDecryptField').hidden = true;
+        resetPasswordToggle($('toggleImportPwdBtn'), $('importPwdInput'));
         const file = $('importFileInput').files[0];
         if (!file) return;
         try {
           const data = JSON.parse(await file.text());
+          if (seq !== importPreviewSeq || !$('backupDialog').open) return;
           if (!data || typeof data !== 'object' || (!Array.isArray(data.accounts) && data.encrypted !== true)) throw new VaultDataError(t('err.backupAccounts'));
           appState.pendingImportData = data;
           $('importDecryptField').hidden = data.encrypted !== true;
@@ -22856,6 +23503,7 @@ var qrcode = function() {
           if (data.encrypted) $('importPwdInput').focus();
           else await previewImport();
         } catch (error) {
+          if (seq !== importPreviewSeq || !$('backupDialog').open) return;
           if (!(error instanceof SyntaxError || error instanceof VaultDataError || error instanceof DOMException)) throw error;
           setErrorBox($('importErrorBox'), t('backup.import.readErr', { msg: error.message }));
         }
@@ -22932,6 +23580,25 @@ var qrcode = function() {
         }
       }
 
+      function syncRadioTabs() {
+        document.querySelectorAll('.copyfmt-seg[role="radiogroup"] [role="radio"]').forEach(btn => {
+          btn.tabIndex = btn.getAttribute('aria-checked') === 'true' ? 0 : -1;
+        });
+      }
+      document.querySelectorAll('.copyfmt-seg[role="radiogroup"]').forEach(group => {
+        group.addEventListener('keydown', event => {
+          const delta = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+          if (!delta) return;
+          const radios = [...group.querySelectorAll('[role="radio"]:not(:disabled)')];
+          const index = radios.indexOf(event.target);
+          if (index < 0) return;
+          event.preventDefault();
+          const next = radios[(index + delta + radios.length) % radios.length];
+          next.click();
+          next.focus();
+        });
+      });
+      syncRadioTabs();
       function syncCopyFmtUi() {
         const fmt = appState.copyFmt;
         if ($('copyFmtSummaryPill')) {
@@ -22943,6 +23610,7 @@ var qrcode = function() {
         document.querySelectorAll('[data-copyfmt-delim]').forEach((btn) => {
           btn.setAttribute('aria-checked', String(btn.dataset.copyfmtDelim === fmt.delimiter));
         });
+        syncRadioTabs();
         if ($('copyFmtIssuer')) $('copyFmtIssuer').checked = Boolean(fmt.includeIssuer);
         if ($('copyFmtLabels')) $('copyFmtLabels').checked = Boolean(fmt.includeLabels);
         if ($('copyFmtRefreshToken')) $('copyFmtRefreshToken').checked = Boolean(fmt.includeRefreshToken);
@@ -23039,7 +23707,7 @@ var qrcode = function() {
       });
 
       $('autoLockSelect').addEventListener('change', (e) => {
-        appState.autoLockMin = Number(e.target.value) || 0;
+        appState.autoLockMin = [0, 5, 15, 30].find(n => String(n) === e.target.value) ?? 5;
         writePreference('AUTOLOCK', String(appState.autoLockMin));
         setInlineAlert($('settingsStatus'), t('settings.lock.autoLockUpdated'), 'success');
       });
@@ -23048,16 +23716,21 @@ var qrcode = function() {
 
       const disableMasterPwd = busyGuard(() => $('disableMasterPwdBtn'), async () => {
         if (!mutable()) return;
-        setErrorBox($('masterPwdError'), ''); setInlineAlert($('settingsStatus'), '');
+        appState.cryptoTransitioning = true;
+        const epoch = appState.uiEpoch;
         try {
+          setErrorBox($('masterPwdError'), ''); setInlineAlert($('settingsStatus'), '');
           if (!$('currentMasterPwd').value) throw new VaultDataError(t('settings.lock.needCurrentErr'));
           await decryptEnvelope(JSON.parse(appState.baseRaw), $('currentMasterPwd').value);
-          if (!await saveVault({ encryption: null })) { setErrorBox($('masterPwdError'), t('settings.lock.disableFailErr')); return; }
+          if (!uiActive(epoch)) return;
+          if (!await saveVault({ encryption: null }) || appState.encryptedMode || appState.sessionKeyBytes) { setErrorBox($('masterPwdError'), t('settings.lock.disableFailErr')); return; }
           syncSettingsModalUi({ preserveStatus: true });
           setInlineAlert($('settingsStatus'), t('settings.lock.disabledWarn'), 'warn');
         } catch (error) {
           if (!(error instanceof Error)) throw error;
           setErrorBox($('masterPwdError'), error.message);
+        } finally {
+          appState.cryptoTransitioning = false;
         }
       });
 
@@ -23066,18 +23739,23 @@ var qrcode = function() {
         if (masterPwdPanelMode === 'disable') { await disableMasterPwd(); return; }
         setErrorBox($('masterPwdError'), ''); setInlineAlert($('settingsStatus'), '');
         if (!mutable()) return;
+        appState.cryptoTransitioning = true;
+        const epoch = appState.uiEpoch;
         const password = $('newMasterPwd').value;
         try {
           if (appState.encryptedMode) {
             if (!$('currentMasterPwd').value) throw new VaultDataError(t('settings.lock.needCurrentErr'));
             await decryptEnvelope(JSON.parse(appState.baseRaw), $('currentMasterPwd').value);
           }
+          if (!uiActive(epoch)) return;
           if (password.length < 8) throw new VaultDataError(t('settings.lock.shortErr'));
           if (password !== $('confirmMasterPwd').value) throw new VaultDataError(t('settings.lock.mismatchErr'));
           const { keyBytes, salt, iterations } = await encryptEnvelope({}, password);
-          if (!await saveVault({ encryption: { keyBytes, salt, iterations } })) {
+          if (!uiActive(epoch)) { keyBytes.fill(0); return; }
+          if (!await saveVault({ encryption: { keyBytes, salt, iterations } }) || !appState.encryptedMode || appState.sessionKeyBytes !== keyBytes) {
             setErrorBox($('masterPwdError'), t('settings.lock.saveFailErr')); return;
           }
+          appState.lastActivityAt = Date.now();
           if (readPreference('AUTOLOCK') === null) {
             appState.autoLockMin = 5; writePreference('AUTOLOCK', '5');
           }
@@ -23086,6 +23764,8 @@ var qrcode = function() {
         } catch (error) {
           if (!(error instanceof Error)) throw error;
           setErrorBox($('masterPwdError'), error.message);
+        } finally {
+          appState.cryptoTransitioning = false;
         }
       }));
       $('disableMasterPwdBtn').addEventListener('click', disableMasterPwd);
@@ -23121,15 +23801,14 @@ var qrcode = function() {
           okText: t('settings.data.wipeOk'),
           isDanger: true,
         });
-        if (!ok) return;
+        if (!ok || !mutable()) return;
+        wipeSensitiveUiState();
         appState.accounts = [];
         appState.demoDismissed = true;
         appState.lastExport = null;
         appState.contentRevision = null;
-        appState.expandedNotes.clear();
-        hideAllRevealedSecrets();
-        clearUndo();
-        if (!await saveVault({ encryption: null })) {
+
+        if (!await saveVault({ encryption: null, clearExport: true })) {
           $('settingsDialog').close('wiped');
           renderAll();
           showToast(t('settings.data.wipeUnsaved'));
@@ -23142,9 +23821,15 @@ var qrcode = function() {
 
       // Unlock Screen Events
       $('unlockForm').addEventListener('submit', busyGuard(() => $('unlockForm').querySelector('button[type="submit"]'), async event => {
-        event.preventDefault(); $('unlockErr').classList.remove('is-visible'); $('reloadFromLockBtn').hidden = true;
+        event.preventDefault();
+        if (!appState.locked || appState.unlocking || appState.lockActionPending) return;
+        const lockEpoch = appState.lockEpoch;
+        appState.unlocking = true;
+        let raw, result;
+        const stillCurrent = () => lockEpoch === appState.lockEpoch && appState.locked && localStorage.getItem(KEYS.VAULT) === raw;
+        $('unlockErr').classList.remove('is-visible'); $('reloadFromLockBtn').hidden = true;
         try {
-          const raw = localStorage.getItem(KEYS.VAULT);
+          raw = localStorage.getItem(KEYS.VAULT);
           if (raw === null) {
             $('reloadFromLockBtn').hidden = false;
             throw new VaultDataError(t('lock.err.removed'));
@@ -23154,23 +23839,32 @@ var qrcode = function() {
             $('reloadFromLockBtn').hidden = false;
             throw new VaultDataError(t('lock.err.disabledElsewhere'));
           }
-          const result = await decryptEnvelope(validateEnvelope(parsedRaw), $('unlockPwdInput').value);
+          result = await decryptEnvelope(validateEnvelope(parsedRaw), $('unlockPwdInput').value);
+          if (!stillCurrent()) return;
           const saved = validatePayload(result.data);
           let pending = null;
           if (appState.lockedDraft) {
+            let draft;
             try {
-              pending = validatePayload((await decryptEnvelope(appState.lockedDraft, $('unlockPwdInput').value)).data);
-            } catch {
+              draft = await decryptEnvelope(appState.lockedDraft, $('unlockPwdInput').value);
+              if (!stillCurrent()) return;
+              pending = validatePayload(draft.data);
+            } catch (error) {
               // 主密码可能已在别的页面改过：未保存的改动用旧密码加密，新密码解不开。
               // 不直接丢弃，留在锁屏，让用户先导出（之后可用旧密码从备份恢复）或明确放弃。
+              if (isStorageError(error)) throw error;
               throw new VaultDataError(t('lock.err.draftUndecryptable'));
+            } finally {
+              draft?.keyBytes?.fill(0);
             }
           }
+          if (!stillCurrent()) return;
           // 锁定期间别的页面改过数据：未保存的改动不能直接写回，否则会覆盖那边的修改
           const changedElsewhere = raw !== appState.baseRaw;
           appState.baseRaw = raw;
           applyPayload(saved);
           appState.sessionKeyBytes = result.keyBytes; appState.sessionSalt = result.salt; appState.sessionIterations = result.iterations;
+          result = null; // Session now owns the key.
           appState.storageState = 'ready'; appState.dirty = false;
           if (pending) {
             appState.accounts = pending.accounts;
@@ -23183,18 +23877,36 @@ var qrcode = function() {
           $('unlockPwdInput').value = ''; renderAll();
         } catch (error) {
           if (!(error instanceof Error)) throw error;
+          if (lockEpoch !== appState.lockEpoch || !appState.locked) return;
+          if (!isStorageError(error)) {
+            try { if (!stillCurrent()) return; }
+            catch (readError) { error = readError; }
+          }
           $('unlockErrText').textContent = isStorageError(error) ? t('lock.err.storageRead') : error.message;
           $('unlockErr').classList.add('is-visible'); $('unlockPwdInput').select();
+        } finally {
+          result?.keyBytes?.fill(0);
+          appState.unlocking = false;
         }
       }));
-      $('reloadFromLockBtn').addEventListener('click', async () => {
+      function bindLockAction(id, action) {
+        $(id).addEventListener('click', async () => {
+          if (appState.lockActionPending) return;
+          appState.lockEpoch++;
+          appState.lockActionPending = true;
+          try { await action(); }
+          finally { appState.lockActionPending = false; }
+        });
+      }
+      bindLockAction('reloadFromLockBtn', async () => {
+        if (appState.lockedDraft && !await showConfirm({ title: t('lock.discard.title'), message: t('lock.discard.msg'), okText: t('lock.discard.ok'), isDanger: true })) return;
         clearUndo(); appState.lockedDraft = null; appState.encryptedMode = false; appState.locked = false;
-        appState.sessionKeyBytes = null; appState.sessionSalt = null;
+        clearSessionKey();
         $('unlockErr').classList.remove('is-visible');
         $('appRoot').removeAttribute('inert'); $('lockDialog').close();
         await loadVaultOnBoot();
       });
-      $('forgotResetBtn').addEventListener('click', async () => {
+      bindLockAction('forgotResetBtn', async () => {
         if (!await showConfirm({ title: t('lock.reset.title'), message: t('lock.reset.msg'), okText: t('lock.reset.ok'), isDanger: true })) return;
         try {
           await writeSnapshot(null, appState.baseRaw);
@@ -23204,7 +23916,7 @@ var qrcode = function() {
           $('unlockErrText').textContent = t('lock.reset.fail'); $('unlockErr').classList.add('is-visible'); return;
         }
         clearUndo(); appState.lockedDraft = null; appState.encryptedMode = false; appState.locked = false;
-        appState.sessionKeyBytes = null; appState.sessionSalt = null;
+        clearSessionKey();
         $('appRoot').removeAttribute('inert'); $('lockDialog').close();
         await loadVaultOnBoot(); showToast(t('lock.reset.okToast'));
       });
@@ -23233,14 +23945,16 @@ var qrcode = function() {
         anchor.href = url; anchor.download = '2fa-vault-recovery.json'; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
       $('reloadVaultBtn').addEventListener('click', async () => {
+        appState.lockEpoch++;
         if (appState.dirty && !await showConfirm({ title: t('reload.title'), message: t('reload.msg'), okText: t('reload.ok'), isDanger: true })) return;
-        clearUndo(); appState.sessionKeyBytes = null; appState.lockedDraft = null;
+        if (appState.locked || appState.locking || appState.cryptoTransitioning) return;
+        clearUndo();
         await loadVaultOnBoot();
       });
       $('exportLockedDraftBtn').addEventListener('click', () => {
         if (appState.lockedDraft) downloadJson({ app: '2fa-vault', ...appState.lockedDraft }, '2fa-vault-unsaved.2favault.json');
       });
-      $('discardLockedDraftBtn').addEventListener('click', async () => {
+      bindLockAction('discardLockedDraftBtn', async () => {
         if (!await showConfirm({ title: t('lock.discard.title'), message: t('lock.discard.msg'), okText: t('lock.discard.ok'), isDanger: true })) return;
         appState.lockedDraft = null; $('lockedDraftActions').hidden = true;
       });
