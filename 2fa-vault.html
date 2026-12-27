@@ -3582,6 +3582,77 @@
         }
       }
     }
+
+    @layer components {
+      .cards-list[data-privacy="blur"] .otp-digits,
+      .cards-list[data-privacy="blur"] .next-preview-code {
+        filter: blur(6px);
+        transition: filter 140ms ease;
+      }
+      .cards-list[data-privacy="blur"]:not([data-concealed]) .code-zone:is(:hover, :focus-within, .is-copied) :is(.otp-digits, .next-preview-code),
+      .cards-list[data-privacy="blur"]:not([data-concealed]) .next-preview-btn.is-copied .next-preview-code {
+        filter: none;
+      }
+      .compact-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; font-size: .82rem; }
+      .compact-actions .chip-btn { min-block-size: 32px; max-inline-size: 100%; overflow-wrap: anywhere; }
+      #batchModeBtn { flex: none; min-block-size: 36px; }
+      #batchModeBtn[aria-pressed="true"] { background: var(--success-soft); color: var(--success); }
+      .batch-select-cb { margin: 0; inline-size: 18px; block-size: 18px; flex: none; }
+      #healthResults { display: grid; gap: .5rem; overflow-wrap: anywhere; }
+      #healthResults.healthy { color: var(--success); }
+      #batchActionBar {
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: .5rem .7rem;
+      }
+      #batchActionBar [data-batch="delete"] { color: var(--danger); }
+      #batchActionBar [data-batch="exit"] { margin-inline-start: auto; }
+      #batchGroupRow { flex-basis: 100%; min-inline-size: 0; }
+      #batchGroupInput { flex: 1 1 12rem; min-inline-size: 0; }
+      #batchGroupChips { flex-basis: 100%; min-inline-size: 0; }
+      #batchGroupChips:empty, #migrationSvg:empty, #migrationExportStatus:empty { display: none; }
+      #healthResults strong { color: var(--text-primary); font-weight: 600; }
+      #healthClock {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        border-top: 1px solid var(--border);
+        padding-top: .5rem;
+      }
+      .prefs-card .privacy-group { border-block-start: 1px solid var(--border); padding-block-start: .55rem; }
+      #generateMigration { justify-self: start; align-self: flex-start; max-inline-size: 100%; }
+      #migrationNav { justify-content: center; }
+      #migrationSvg { inline-size: 100%; max-inline-size: 256px; margin-inline: auto; }
+      #migrationSvg svg { display: block; width: 100%; height: auto; background: white; }
+      #migrationPages progress { width: 100%; }
+      #migrationPages, #migrationExport, #healthPanel { min-width: 0; overflow-wrap: anywhere; }
+      #migrationScopeWrap { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+      #migrationScope { max-width: 100%; }
+      #migrationPages .input-control { min-inline-size: 0; }
+      @media (min-width: 700px) {
+        #settingsDialog .dialog-body { gap: .5rem; padding-block: .7rem; }
+        #settingsDialog .prefs-card, #settingsDialog .dialog-body > .settings-group {
+          padding-block: .62rem;
+          gap: .45rem;
+        }
+        #settingsDialog .prefs-card .settings-group { gap: .3rem; }
+        #settingsDialog .prefs-card .settings-group + .settings-group { padding-block-start: .45rem; }
+        #settingsDialog .copyfmt-details:not([open]) { padding-block: .48rem; }
+      }
+      @media (pointer: coarse), (max-width: 640px) {
+        #batchModeBtn { min-block-size: 44px; }
+        .compact-actions .chip-btn { min-block-size: 40px; }
+      }
+      @media (max-width: 480px) {
+        .view-sort-group #sortSelect { padding-inline: .5rem 1.65rem; }
+        .view-sort-group:has(#batchModeBtn:not([hidden])) { gap: .3rem; }
+        .view-sort-group:has(#batchModeBtn:not([hidden])) .segmented button span {
+          position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+        }
+        .view-sort-group .segmented button { min-inline-size: 38px; justify-content: center; }
+        #batchModeBtn { padding-inline: .45rem; }
+      }
+    }
   </style>
 </head>
 <body>
@@ -3683,15 +3754,16 @@
             </div>
 
             <div class="segmented" role="group" data-i18n-aria-label="view.aria" aria-label="视图模式">
-              <button id="viewGridBtn" type="button" aria-pressed="true" data-view="grid">
+              <button id="viewGridBtn" data-i18n-title="view.grid" title="卡片" type="button" aria-pressed="true" data-view="grid">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg>
                 <span data-i18n="view.grid">卡片</span>
               </button>
-              <button id="viewListBtn" type="button" aria-pressed="false" data-view="list">
+              <button id="viewListBtn" data-i18n-title="view.list" title="列表" type="button" aria-pressed="false" data-view="list">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
                 <span data-i18n="view.list">列表</span>
               </button>
             </div>
+            <button id="batchModeBtn" type="button" class="chip-btn" hidden data-i18n="v13.select"></button>
           </div>
         </div>
 
@@ -3708,6 +3780,21 @@
         <button id="clearDemoBtn" type="button" class="chip-btn" data-i18n="demo.clear">清空示例</button>
       </div>
 
+      <div id="batchActionBar" class="compact-actions" hidden>
+        <span id="batchCount" role="status"></span>
+        <button type="button" class="chip-btn" data-batch="all" data-i18n="v13.all"></button>
+        <button type="button" class="chip-btn" data-batch="group" aria-expanded="false" aria-controls="batchGroupRow" data-i18n="v13.group"></button>
+        <button type="button" class="chip-btn" data-batch="pin" data-i18n="v13.pin"></button>
+        <button type="button" class="chip-btn" data-batch="unpin" data-i18n="v13.unpin"></button>
+        <button type="button" class="chip-btn" data-batch="delete" data-i18n="v13.delete"></button>
+        <button type="button" class="chip-btn" data-batch="exit" data-i18n="v13.exit"></button>
+        <div id="batchGroupRow" class="compact-actions" hidden>
+          <input id="batchGroupInput" class="input-control" maxlength="24" autocomplete="off" data-i18n-placeholder="v13.groupPrompt" data-i18n-aria-label="v13.groupPrompt">
+          <button type="button" class="chip-btn" data-batch="applyGroup" data-i18n="common.confirm"></button>
+          <button type="button" class="chip-btn" id="cancelBatchGroup" data-i18n="common.cancel"></button>
+          <div id="batchGroupChips" class="compact-actions"></div>
+        </div>
+      </div>
       <ul id="accountsList" class="cards-list" role="list" data-view="grid"></ul>
       <div id="emptyState" class="empty-state" hidden>
         <div id="emptyIcon" class="empty-icon" aria-hidden="true">
@@ -4008,6 +4095,17 @@
     </div>
     <form id="migrationForm">
       <div class="dialog-body">
+        <div id="migrationPages" class="field" hidden>
+          <label for="migrationProgress" id="migrationStatus" role="status"></label>
+          <progress id="migrationProgress"></progress>
+          <label for="migrationLink" data-i18n="v13.continue"></label>
+          <input class="input-control" id="migrationLink" autocomplete="off" data-i18n-placeholder="v13.paste">
+          <label id="migrationDrop" class="file-picker">
+            <input id="migrationImage" type="file" accept="image/*">
+            <span class="file-picker-name" data-i18n="v13.image"></span>
+          </label>
+          <span class="field-hint" role="status" id="migrationNotice"></span>
+        </div>
         <p id="migrationSummary" class="field-hint"></p>
         <div class="field">
           <label for="migrationDefaultGroup" data-i18n="migration.groupLabel">统一设置导入分组（可选）</label>
@@ -4148,6 +4246,32 @@
         </div>
       </details>
 
+      <details id="migrationExport" class="copyfmt-details">
+        <summary><span data-i18n="v13.export"></span>
+          <svg class="copyfmt-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="copyfmt-body">
+          <label id="migrationScopeWrap" hidden><span data-i18n="backup.text.scopeLabel"></span>
+            <span class="select-wrap">
+              <select class="select-control" id="migrationScope">
+                <option value="all" data-i18n="filter.all"></option>
+                <option value="filtered" data-i18n="v13.filtered"></option>
+              </select>
+              <svg class="select-chevron" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </label>
+          <p id="migrationPeriod" class="field-hint" hidden data-i18n="v13.period"></p>
+          <button id="generateMigration" type="button" class="btn" data-i18n="v13.generate"></button>
+          <div id="migrationSvg" class="qr-frame"></div>
+          <p id="migrationExportStatus" class="field-hint" role="status"></p>
+          <div id="migrationNav" class="compact-actions" hidden>
+            <button type="button" id="migrationPrev" class="chip-btn" data-i18n="v13.prev"></button>
+            <span id="migrationPage"></span>
+            <button type="button" id="migrationNext" class="chip-btn" data-i18n="v13.next"></button>
+          </div>
+        </div>
+      </details>
+
       <fieldset id="backupTextSection" class="settings-group">
         <legend>
           <span data-i18n="backup.text.legend">批量文本清单</span>
@@ -4181,9 +4305,9 @@
       <fieldset class="settings-group">
         <legend data-i18n="backup.import.legend">从备份文件恢复</legend>
         <div class="field">
-          <label for="importFileInput" data-i18n="backup.import.fileLabel">选择备份文件（.json / .2favault.json）</label>
+          <label for="importFileInput" data-i18n="v13.formats"></label>
           <label id="importFilePicker" class="file-picker">
-            <input id="importFileInput" type="file" accept=".json,application/json">
+            <input id="importFileInput" type="file" accept=".2favault.json,.json,.2fas,.txt,application/json,text/plain">
             <span class="btn file-picker-btn" aria-hidden="true">
               <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span data-i18n="backup.import.chooseBtn">选择文件</span>
@@ -4214,6 +4338,7 @@
         </div>
         <div id="importPreview" class="import-preview" hidden>
           <div id="importPlainWarning" class="inline-alert is-warn" hidden></div>
+          <div id="importSource" class="field-hint"></div>
           <strong id="importSummary"></strong>
           <ul id="importRows"></ul>
           <label class="checkbox-row" id="allowPartialWrap" hidden>
@@ -4281,6 +4406,9 @@
             </label>
           </div>
         </fieldset>
+        <div class="privacy-group">
+          <label class="checkbox-row"><input type="checkbox" id="privacyBlur"> <span data-i18n="v13.privacy"></span></label>
+        </div>
       </div>
 
       <fieldset class="settings-group">
@@ -4377,6 +4505,17 @@
             <div class="copyfmt-preview-cap" data-i18n="copyFmt.previewCap">示例输出（未设密码等空字段自动省略）</div>
             <div id="copyFmtPreviewVal" class="copyfmt-preview-val"></div>
           </div>
+        </div>
+      </details>
+
+      <details id="healthPanel" class="copyfmt-details">
+        <summary><span data-i18n="v13.health"></span>
+          <svg class="copyfmt-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="copyfmt-body">
+          <div id="healthResults" class="field-hint"></div>
+          <div id="healthClock"></div>
+          <p class="field-hint" data-i18n="v13.clockTip"></p>
         </div>
       </details>
 
@@ -16896,6 +17035,7 @@ var qrcode = function() {
 
       // ================= CONSTANTS & STORAGE KEYS =================
       const KEYS = {
+        PRIVACY: 'vault2fa_v1_privacy',
         VAULT: 'vault2fa_v1_vault',
         THEME: 'vault2fa_v1_theme',
         LANG: 'vault2fa_v1_lang',
@@ -16908,7 +17048,7 @@ var qrcode = function() {
       let startupStorageError = null;
       const preferences = {};
       try {
-        for (const name of ['THEME', 'LANG', 'VIEW', 'SORT', 'AUTOLOCK', 'PWD_HINT', 'COPY_FMT']) preferences[name] = localStorage.getItem(KEYS[name]);
+        for (const name of ['THEME', 'LANG', 'VIEW', 'SORT', 'AUTOLOCK', 'PWD_HINT', 'COPY_FMT', 'PRIVACY']) preferences[name] = localStorage.getItem(KEYS[name]);
       } catch (error) {
         if (!(error instanceof DOMException) || !['SecurityError', 'InvalidStateError'].includes(error.name)) throw error;
         startupStorageError = error;
@@ -16917,6 +17057,54 @@ var qrcode = function() {
       // ================= INTERNATIONALIZATION (zh-CN / en) =================
       const I18N = {
         'zh-CN': {
+          'v13.privacy': '隐私防窥模式（默认模糊验证码，Alt+H）',
+          'v13.privacyOn': '已开启隐私防窥',
+          'v13.privacyOff': '已关闭隐私防窥',
+          'v13.more': '更多平台 (+{n})',
+          'v13.less': '收起平台',
+          'v13.select': '批量',
+          'v13.selected': '已选 {n} 项',
+          'v13.all': '全选',
+          'v13.group': '批量分组',
+          'v13.pin': '批量置顶',
+          'v13.unpin': '批量取消置顶',
+          'v13.delete': '批量删除',
+          'v13.exit': '退出',
+          'v13.groupPrompt': '输入分组名，留空移出分组',
+          'v13.deletePrompt': '删除选中的 {n} 个账号？25 秒内可整批撤销。',
+          'v13.saveFailed': '保存失败，已撤销本次更改',
+          'v13.partialUndo': '已恢复 {n} 个账号，跳过 {skipped} 个冲突项',
+          'v13.missingBatchId': '迁移码缺少批次编号，请逐页单独导入。',
+          'v13.deleted': '已删除 {n} 个账号',
+          'v13.health': '本地账号安全体检',
+          'v13.healthy': '四项检查均未发现异常',
+          'v13.noData': '暂无非示例账号',
+          'v13.duplicate': '重复密钥',
+          'v13.short': '过短密钥',
+          'v13.reuse': '登录密码复用',
+          'v13.missing': '缺失账号名',
+          'v13.clock': '本地 {local} · UTC {utc}',
+          'v13.clockTip': '验证码不匹配？请开启设备自动校时，核对算法和周期。',
+          'v13.formats': '2FA Vault 备份，或 Aegis、2FAS、Bitwarden 明文导出及 Ente Auth（otpauth:// 文本）',
+          'v13.source': '识别来源：{name}',
+          'v13.bitwarden': 'Bitwarden JSON（忽略无 2FA 的登录项，含密码时一并导入）',
+          'v13.encrypted': '这是加密的 {name} 备份。请在 {name} 导出未加密 JSON 或 otpauth:// 文本。',
+          'v13.unsupported': '仅支持 TOTP，当前类型为 {type}',
+          'v13.noOtp': '未找到含 2FA 的条目',
+          'v13.progress': '批次进度：已扫描 {n} / {total} 页（第 {page} 页）',
+          'v13.continue': '继续添加迁移二维码',
+          'v13.paste': '粘贴 otpauth-migration:// 链接',
+          'v13.image': '选择或拖拽二维码图片',
+          'v13.same': '此页已扫描',
+          'v13.wrong': '请使用同一批次的迁移二维码',
+          'v13.export': '批量导出迁移二维码',
+          'v13.generate': '生成迁移二维码',
+          'v13.risk': '二维码包含明文密钥，任何扫码的人都能生成验证码。请在私密环境中操作。',
+          'v13.period': '部分账号周期不是 30 秒。迁移二维码不含周期，目标端可能按 30 秒处理。',
+          'v13.page': '第 {page} / {total} 页',
+          'v13.prev': '上一页',
+          'v13.next': '下一页',
+          'v13.filtered': '当前筛选',
           'verify.title': '备份只读校验',
           'verify.file': '选择 JSON 备份与当前保险库对比，校验不会写入数据。',
           'verify.action': '校验并对比',
@@ -17450,6 +17638,54 @@ var qrcode = function() {
           'migration.hasTokenTag': '含令牌',
         },
         en: {
+          'v13.privacy': 'Blur codes by default (Alt+H)',
+          'v13.privacyOn': 'Code blur on',
+          'v13.privacyOff': 'Code blur off',
+          'v13.more': 'More (+{n})',
+          'v13.less': 'Show less',
+          'v13.select': 'Select',
+          'v13.selected': '{n} selected',
+          'v13.all': 'Select all',
+          'v13.group': 'Group',
+          'v13.pin': 'Pin',
+          'v13.unpin': 'Unpin',
+          'v13.delete': 'Delete',
+          'v13.exit': 'Exit',
+          'v13.groupPrompt': 'Group name (blank to remove)',
+          'v13.deletePrompt': 'Delete {n} accounts? Undo within 25 seconds.',
+          'v13.saveFailed': 'Save failed. Changes reverted.',
+          'v13.partialUndo': 'Restored {n}, skipped {skipped} due to conflicts.',
+          'v13.missingBatchId': 'Missing batch ID. Import each page separately.',
+          'v13.deleted': 'Deleted {n} accounts',
+          'v13.health': 'Account check',
+          'v13.healthy': 'All four checks passed',
+          'v13.noData': 'No personal accounts',
+          'v13.duplicate': 'Shared secret',
+          'v13.short': 'Short secret',
+          'v13.reuse': 'Reused password',
+          'v13.missing': 'Missing username',
+          'v13.clock': 'Local {local} · UTC {utc}',
+          'v13.clockTip': 'Codes rejected? Check automatic time sync, algorithm and period.',
+          'v13.formats': '2FA Vault backup or plain Aegis, 2FAS, Bitwarden or Ente Auth (otpauth:// text)',
+          'v13.source': 'Source: {name}',
+          'v13.bitwarden': 'Bitwarden JSON (skips logins without 2FA, includes saved passwords)',
+          'v13.encrypted': 'Encrypted {name} backup. Export plain JSON or otpauth:// text from {name}.',
+          'v13.unsupported': 'Only TOTP is supported. Found {type}',
+          'v13.noOtp': 'No 2FA entries found',
+          'v13.progress': 'Scanned {n} of {total} (page {page})',
+          'v13.continue': 'Add another QR',
+          'v13.paste': 'Paste migration link',
+          'v13.image': 'Choose or drop QR',
+          'v13.same': 'Page already scanned',
+          'v13.wrong': 'Use a QR from this batch',
+          'v13.export': 'Export migration QR',
+          'v13.generate': 'Generate QR',
+          'v13.risk': 'These QR codes contain plain secrets. Anyone who scans them can generate your codes. Continue in private.',
+          'v13.period': 'Some periods differ from 30s. Migration QR omits periods, so the target may use 30s.',
+          'v13.page': '{page} / {total}',
+          'v13.prev': 'Prev',
+          'v13.next': 'Next',
+          'v13.filtered': 'Filtered',
           'verify.title': 'Verify Backup (Read-Only)',
           'verify.file': 'Choose a JSON backup to compare without saving changes.',
           'verify.action': 'Verify & Compare',
@@ -18831,7 +19067,7 @@ var qrcode = function() {
 
         let parsedIssuer = issuer.trim();
         let parsedAccount = name.trim();
-        const cIdx = parsedAccount.indexOf(':');
+        const cIdx = parsedIssuer && parsedAccount.startsWith(parsedIssuer + ':') ? parsedIssuer.length : parsedAccount.indexOf(':');
         if (cIdx !== -1) {
           const prefix = parsedAccount.slice(0, cIdx).trim();
           const rest = parsedAccount.slice(cIdx + 1).trim();
@@ -18867,6 +19103,7 @@ var qrcode = function() {
       }
 
       function parseGoogleMigrationUri(raw) {
+        const batchMeta = { version: 0, batchSize: 1, batchIndex: 0, batchId: 0, hasBatchId: false };
         const m = raw.trim().match(/[?&]data=([^&#]+)/i);
         if (!m) throw new Error(t('err.migNoData'));
         let bytes;
@@ -18885,12 +19122,65 @@ var qrcode = function() {
           const wire = tag & 0x07;
           if (field === 1 && wire === 2) {
             items.push(parseOtpParams(readLengthBytes(bytes, state)));
+          } else if (wire === 0 && field >= 2 && field <= 5) {
+            const key = ['version', 'batchSize', 'batchIndex', 'batchId'][field - 2];
+            if (field === 5) batchMeta.hasBatchId = true;
+            batchMeta[key] = Number(BigInt.asIntN(32, readVarint(bytes, state)));
           } else {
             skipField(bytes, state, wire);
           }
         }
         if (!items.length) throw new Error(t('err.migEmpty'));
+        if (batchMeta.batchSize < 1 || batchMeta.batchIndex < 0 || batchMeta.batchIndex >= batchMeta.batchSize) {
+          throw new Error(t('err.migProtobufBad'));
+        }
+        items.batchMeta = batchMeta;
         return items;
+      }
+
+      function encodeGoogleMigrationUris(accounts) {
+        if (!accounts.length) return [];
+        const batchId = crypto.getRandomValues(new Uint32Array(1))[0] & 0x7fffffff;
+        const varint = n => {
+          const bytes = [];
+          while (n >= 128) { bytes.push((n & 127) | 128); n >>>= 7; }
+          return [...bytes, n];
+        };
+        const number = (field, n) => [field << 3, ...varint(n)];
+        const bytes = (field, value) => [(field << 3) | 2, ...varint(value.length), ...value];
+        const records = accounts.map(a => {
+          const issuer = a.issuer || '';
+          const name = (issuer ? issuer + ':' : '') + (a.account || '');
+          return bytes(1, [
+            ...bytes(1, base32Decode(a.secret)), ...bytes(2, te.encode(name)), ...bytes(3, te.encode(issuer)),
+            ...number(4, ['SHA1', 'SHA256', 'SHA512'].indexOf(a.algorithm) + 1),
+            ...number(5, a.digits === 8 ? 2 : 1), ...number(6, 2),
+          ]);
+        });
+        let pages = [];
+        for (let i = 0; i < records.length; i += 10) pages.push(records.slice(i, i + 10));
+        // Splitting changes the encoded page count, so recheck every final URI.
+        for (;;) {
+          const next = [], uris = [];
+          pages.forEach((page, index) => {
+            const payload = new Uint8Array([...page.flat(), ...number(2, 1), ...number(3, pages.length),
+              ...number(4, index), ...number(5, batchId)]);
+            const uri = 'otpauth-migration://offline?data=' + encodeURIComponent(bytesToB64(payload));
+            try {
+              const qr = globalThis.qrcode(0, 'M');
+              qr.addData(uri);
+              qr.make();
+              next.push(page);
+              uris.push(uri);
+            } catch (error) {
+              if (page.length === 1 || !/code length overflow/i.test(String(error))) throw new Error(t('qr.tooLong'));
+              const mid = Math.ceil(page.length / 2);
+              next.push(page.slice(0, mid), page.slice(mid));
+            }
+          });
+          if (next.length === pages.length) return uris;
+          pages = next;
+        }
       }
 
       function buildOtpAuthUri(acc) {
@@ -19821,6 +20111,10 @@ var qrcode = function() {
 
       // ================= APPLICATION STATE =================
       const appState = {
+        privacyBlur: preferences.PRIVACY === '1',
+        showAllPlatforms: false,
+        batchMode: false,
+        selectedIds: new Set(),
         accounts: [],
         demoDismissed: false,
         encryptedMode: false,
@@ -20478,6 +20772,10 @@ var qrcode = function() {
       }
       function renderStorageStatus() {
         const state = appState.storageState;
+        if (state === 'read-error' || state === 'conflict') {
+          $('batchModeBtn').hidden = true;
+          if (appState.batchMode) { exitBatch(); renderAccounts(); }
+        }
         const descriptions = {
           'read-error': [t('storage.readError.title'), t('storage.readError.desc')],
           unavailable: [t('storage.unavailable.title'), t('storage.unavailable.desc')],
@@ -20634,9 +20932,11 @@ var qrcode = function() {
         const stack = appState.undoStack;
         while (stack.length && stack[0].until <= now) stack.shift();
         if (!stack.length) return clearUndo();
-        const { acc, until } = stack.at(-1);
+        const { entries, until } = stack.at(-1);
+        const { acc } = entries[0];
         $('undoBar').hidden = false;
-        $('undoMessage').textContent = stack.length > 1 ? t('undo.count', { count: stack.length })
+        $('undoMessage').textContent = entries.length > 1 ? t('v13.deleted', { n: entries.length })
+          : stack.length > 1 ? t('undo.count', { count: stack.length })
           : t('undo.deleted', { name: acc.issuer || t('common.accountFallback') });
         $('undoCountdown').textContent = t('undo.countdown', { sec: Math.ceil((until - now) / 1000) });
         undoTimer ??= setInterval(refreshUndo, 250);
@@ -20666,7 +20966,20 @@ var qrcode = function() {
         appState.currentQrIssuer = '';
       }
       $('qrDialog').addEventListener('close', () => { if (!$('qrDialog').open) clearQr(); });
+      function clearCopiedStates() {
+        for (const timer of appState.copiedStates.values()) clearTimeout(timer);
+        appState.copiedStates.clear();
+        for (const el of document.querySelectorAll('.is-copied')) {
+          el.classList.remove('is-copied');
+          const hint = el.querySelector('.copy-hint');
+          if (hint) hint.textContent = t('card.clickToCopy');
+        }
+      }
       function wipeSensitiveUiState() {
+        qrDecodeSeq++;
+        exitBatch();
+        appState.showAllPlatforms = false;
+        closeHealth();
         appState.uiEpoch++;
         clearQr();
         clearBatchTextBanner();
@@ -20686,15 +20999,12 @@ var qrcode = function() {
         $('toast').textContent = '';
         $('manualCopyDesc').textContent = '';
         $('manualCopyText').value = '';
-        $('migrationDefaultGroup').value = '';
         clearTimeout(announceTimer);
         announcer.textContent = '';
         hideToast();
         clearUndo();
-        for (const timer of appState.copiedStates.values()) clearTimeout(timer);
-        appState.copiedStates.clear();
-        appState.pendingMigrationItems = [];
-        $('migrationList').replaceChildren();
+        clearCopiedStates();
+        resetMigrationBatch();
         clearBackupInputs();
         appState.editingId = null;
         $('accountForm').reset();
@@ -20716,6 +21026,8 @@ var qrcode = function() {
           cancelDragSort();
           for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
           wipeSensitiveUiState();
+          // Let a failed batch roll back before taking the encrypted draft snapshot.
+          if (pendingBatchSave) await pendingBatchSave;
           await appState.saveQueue;
           if (!appState.encryptedMode) return;
           if (appState.dirty) {
@@ -20884,8 +21196,29 @@ var qrcode = function() {
         };
 
         const nodes = corePills.map(makePill);
-        if (platformPills.length) nodes.push(divider(), ...platformPills.map(makePill));
-        if (groupPills.length) nodes.push(divider(), ...groupPills.map(makePill));
+        const groupsFirst = groupPills.length > 0 && platforms.length > 5;
+        const collapse = platforms.length > 12 || (groupPills.length > 0 && platforms.length > 8);
+        const frequent = platformPills.filter(p => p.count >= 2 || p.key === appState.activeFilter);
+        const extra = collapse ? platformPills.length - frequent.length : 0;
+        if (groupsFirst) nodes.push(divider(), ...groupPills.map(makePill));
+        if (platformPills.length) {
+          const shown = extra && !appState.showAllPlatforms ? frequent : platformPills;
+          nodes.push(divider(), ...shown.map(makePill));
+          if (extra) {
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'pill-btn';
+            more.dataset.filterKey = 'more';
+            more.setAttribute('aria-expanded', String(appState.showAllPlatforms));
+            more.textContent = t(appState.showAllPlatforms ? 'v13.less' : 'v13.more', { n: extra });
+            more.addEventListener('click', () => {
+              appState.showAllPlatforms = !appState.showAllPlatforms;
+              renderGroupPills();
+            });
+            nodes.push(more);
+          }
+        }
+        if (!groupsFirst && groupPills.length) nodes.push(divider(), ...groupPills.map(makePill));
         container.replaceChildren(...nodes);
         if (typeof IntersectionObserver === 'function' && !CSS.supports('animation-timeline', 'scroll()') && nodes.length > 1) {
           const first = container.firstElementChild;
@@ -21076,6 +21409,19 @@ var qrcode = function() {
 
         const identity = document.createElement('div');
         identity.className = 'card-identity';
+        if (appState.batchMode) {
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'batch-select-cb';
+          cb.checked = appState.selectedIds.has(acc.id);
+          cb.setAttribute('aria-label', t('v13.select') + ' ' + displayName);
+          cb.addEventListener('change', () => {
+            if (cb.checked) appState.selectedIds.add(acc.id);
+            else appState.selectedIds.delete(acc.id);
+            syncBatchBar();
+          });
+          identity.append(cb);
+        }
 
         const badge = document.createElement('div');
         badge.className = 'issuer-badge';
@@ -21147,7 +21493,7 @@ var qrcode = function() {
           accBtn.addEventListener('click', async () => {
             const copyEpoch = appState.uiEpoch;
             const ok = await copyText(acc.account);
-            if (!uiActive(copyEpoch)) return;
+            if (!uiActive(copyEpoch) || document.hidden) return;
             if (!ok) {
               showManualCopy(acc.account, t('manualCopy.genericDesc'));
               return;
@@ -21228,7 +21574,7 @@ var qrcode = function() {
           const doCopyPwd = async () => {
             const copyEpoch = appState.uiEpoch;
             const ok = await copyText(acc.password);
-            if (!uiActive(copyEpoch)) return;
+            if (!uiActive(copyEpoch) || document.hidden) return;
             if (!ok) {
               showManualCopy(acc.password, t('manualCopy.genericDesc'));
               return;
@@ -21316,7 +21662,7 @@ var qrcode = function() {
           const doCopyTok = async () => {
             const copyEpoch = appState.uiEpoch;
             const ok = await copyText(acc.refreshToken);
-            if (!uiActive(copyEpoch)) return;
+            if (!uiActive(copyEpoch) || document.hidden) return;
             if (!ok) {
               showManualCopy(acc.refreshToken, t('manualCopy.genericDesc'));
               return;
@@ -21527,6 +21873,7 @@ var qrcode = function() {
         $('manualCopyText').select();
       }
       function showAccountStep(confirm) {
+        qrDecodeSeq++;
         appState.importStage = confirm;
         const isEditing = Boolean(appState.editingId);
         $('quickImportBlock').hidden = confirm;
@@ -21551,6 +21898,7 @@ var qrcode = function() {
         else setErrorBox($('qrParseMsg'), t('account.import.invalidErr'));
       }
       function mutable() {
+        if (pendingBatchSave) return false;
         if (['conflict', 'read-error'].includes(appState.storageState)) {
           // 对话框开着时底部提示不会显示，改在对话框里提醒
           const msg = t('toast.handleBannerInDialog');
@@ -21572,7 +21920,7 @@ var qrcode = function() {
         }
         const copyEpoch = appState.uiEpoch;
         const ok = await copyText(rawCode);
-        if (!uiActive(copyEpoch)) return;
+        if (!uiActive(copyEpoch) || document.hidden) return;
         if (!ok) {
           showManualCopy(rawCode, t('manualCopy.otpDesc', { name: acc.issuer || t('common.accountFallback'), cycle: t(isNext ? 'manualCopy.cycleNext' : 'manualCopy.cycleCurrent') }));
           return;
@@ -21617,7 +21965,7 @@ var qrcode = function() {
         const res = formatAccountCombo(acc, appState.copyFmt, { liveCode, modeOverride: mode });
         const copyEpoch = appState.uiEpoch;
         const ok = await copyText(res.text);
-        if (!uiActive(copyEpoch)) return;
+        if (!uiActive(copyEpoch) || document.hidden) return;
         if (!ok) {
           showManualCopy(res.text, t('manualCopy.comboDesc', { name: displayName }));
           return false;
@@ -21646,14 +21994,63 @@ var qrcode = function() {
         if (!mutable()) return;
         const ok = await showConfirm({ title: t('delete.title'), message: t('delete.msg', { name: acc.issuer || t('common.accountFallback'), accPart: formatAccountParen(acc.account) }), okText: t('delete.ok'), isDanger: true });
         if (!ok || !mutable()) return;
-        const index = appState.accounts.findIndex(a => a.id === acc.id);
-        if (index < 0) return;
-        hideRevealedPassword(acc.id);
-        hideRevealedToken(acc.id);
-        appState.accounts = appState.accounts.filter(a => a.id !== acc.id);
-        const identity = tokenIdentity(acc);
-        const existingPeers = new Set(appState.accounts.filter(a => tokenIdentity(a) === identity).map(a => a.id));
-        appState.undoStack.push({ acc, index, existingPeers, until: Date.now() + 25_000 });
+        return deleteSelected(new Set([acc.id]));
+      }
+      let pendingBatchSave = null;
+      async function saveBatchChange(nextAccounts, commitUndo) {
+        if (pendingBatchSave) return false;
+        // Copy on write. Keep the undo history intact until storage confirms the change.
+        const { accounts: prevAccounts, dirty: prevDirty, uiEpoch: epoch } = appState;
+        const stack = appState.undoStack;
+        const prevUndo = stack.slice();
+        appState.accounts = nextAccounts;
+        const retryBtn = $('retrySaveBtn');
+        if (retryBtn) retryBtn.disabled = true;
+        let saved = false;
+        try {
+          pendingBatchSave = saveVault().catch(() => false);
+          saved = await pendingBatchSave;
+        } finally {
+          pendingBatchSave = null;
+          if (retryBtn) retryBtn.disabled = false;
+        }
+        if (!saved || !uiActive(epoch)) {
+          // A lock or replacement must never regain cleared credentials or undo entries.
+          if (appState.accounts === nextAccounts && !appState.locked) {
+            appState.accounts = prevAccounts;
+            if (!saved) appState.dirty = prevDirty;
+            if (uiActive(epoch)) {
+              stack.splice(0, stack.length, ...prevUndo);
+              refreshUndo();
+              renderAll();
+            }
+            showToast(t('v13.saveFailed'));
+          }
+          return false;
+        }
+        commitUndo?.(stack);
+        refreshUndo();
+        renderAll();
+        return true;
+      }
+      async function deleteSelected(ids, batch = ids.size > 1) {
+        const entries = [];
+        const peers = new Map();
+        const remaining = appState.accounts.filter((acc, index) => {
+          if (!ids.has(acc.id)) return true;
+          hideRevealedPassword(acc.id);
+          hideRevealedToken(acc.id);
+          entries.push({ acc, index });
+          peers.set(tokenIdentity(acc), new Set());
+          return false;
+        });
+        if (!entries.length) return;
+        for (const a of remaining) peers.get(tokenIdentity(a))?.add(a.id);
+        const deletion = { entries, peers, until: Date.now() + 25_000 };
+        exitBatch();
+        if (batch) return saveBatchChange(remaining, stack => stack.push(deletion));
+        appState.accounts = remaining;
+        appState.undoStack.push(deletion);
         const epoch = appState.uiEpoch;
         const saved = await saveVault();
         if (!uiActive(epoch)) return;
@@ -21664,27 +22061,101 @@ var qrcode = function() {
       async function undoDelete() {
         if (!mutable()) return;
         refreshUndo();
-        const deletion = appState.undoStack.pop();
+        const stack = appState.undoStack;
+        const deletion = stack.at(-1);
         if (!deletion) { showToast(t('undo.expired')); return; }
-        const { acc, index } = deletion;
-        refreshUndo();
-        const identity = tokenIdentity(acc);
-        if (appState.accounts.some(a => a.id === acc.id || (!deletion.existingPeers.has(a.id) && tokenIdentity(a) === identity))) {
+        const ids = new Set();
+        const conflicts = new Set();
+        for (const a of appState.accounts) {
+          ids.add(a.id);
+          const key = tokenIdentity(a);
+          const peers = deletion.peers.get(key);
+          if (peers && !peers.has(a.id)) conflicts.add(key);
+        }
+        const restored = appState.accounts.slice();
+        let skipped = 0;
+        for (const { acc, index } of deletion.entries) {
+          if (ids.has(acc.id) || conflicts.has(tokenIdentity(acc))) { skipped++; continue; }
+          restored.splice(index - skipped, 0, acc);
+        }
+        const n = deletion.entries.length - skipped;
+        if (!n) {
+          stack.pop();
+          refreshUndo();
           showToast(t('undo.exists'));
           return;
         }
-        const safeIdx = Math.max(0, Math.min(index, appState.accounts.length));
-        appState.accounts.splice(safeIdx, 0, acc);
-        const epoch = appState.uiEpoch;
-        if (!await saveVault()) { if (uiActive(epoch)) renderAll(); return; }
-        if (!uiActive(epoch)) return;
-        renderAll(); showToast(t('undo.restored'));
+        if (deletion.entries.length === 1) {
+          appState.accounts = restored;
+          if (stack.at(-1) === deletion) stack.pop();
+          refreshUndo();
+          const epoch = appState.uiEpoch;
+          const saved = await saveVault();
+          if (!uiActive(epoch)) return;
+          renderAll();
+          if (saved) showToast(t('undo.restored'));
+          return;
+        }
+        const saved = await saveBatchChange(restored, history => {
+          if (history.at(-1) === deletion) history.pop();
+        });
+        if (saved) showToast(skipped ? t('v13.partialUndo', { n, skipped }) : t('undo.restored'));
       }
       function setExportFeedback(msg, isSuccess = false) {
         const el = $('exportFeedback');
         setErrorBox(el, msg);
         el.classList.toggle('is-success', Boolean(msg && isSuccess));
       }
+      let migrationUris = [], migrationPageIndex = 0;
+      function clearMigrationExport() {
+        migrationUris = [];
+        migrationPageIndex = 0;
+        $('migrationSvg').replaceChildren();
+        $('migrationExportStatus').classList.remove('visually-hidden');
+        $('migrationExportStatus').textContent = '';
+        $('migrationPage').textContent = '';
+        $('migrationNav').hidden = true;
+      }
+      function migrationTargets() {
+        return getFilteredSortedAccounts($('migrationScope').value === 'all');
+      }
+      function syncMigrationScope() {
+        clearMigrationExport();
+        const targets = migrationTargets();
+        $('generateMigration').disabled = !targets.length || appState.storageState === 'read-error';
+        $('migrationPeriod').hidden = !targets.some(a => a.period !== 30);
+      }
+      function showMigrationPage(index) {
+        if (!migrationUris[index]) return;
+        migrationPageIndex = index;
+        $('migrationSvg').replaceChildren(createQrSvgElement(migrationUris[index]));
+        $('migrationPage').textContent = t('v13.page', { page: index + 1, total: migrationUris.length });
+        $('migrationExportStatus').classList.add('visually-hidden');
+        $('migrationExportStatus').textContent = $('migrationPage').textContent;
+        $('migrationPrev').disabled = index === 0;
+        $('migrationNext').disabled = index === migrationUris.length - 1;
+        $('migrationNav').hidden = false;
+      }
+      $('migrationPrev').addEventListener('click', () => showMigrationPage(migrationPageIndex - 1));
+      $('migrationNext').addEventListener('click', () => showMigrationPage(migrationPageIndex + 1));
+      $('migrationScope').addEventListener('change', syncMigrationScope);
+      $('migrationExport').addEventListener('toggle', () => {
+        if (!$('migrationExport').open) clearMigrationExport();
+      });
+      $('generateMigration').addEventListener('click', async () => {
+        const epoch = appState.uiEpoch;
+        clearMigrationExport();
+        if (!await showConfirm({ title: t('v13.export'), message: t('v13.risk'), okText: t('v13.generate') })) return;
+        if (!uiActive(epoch) || document.hidden || !$('backupDialog').open || !$('migrationExport').open ||
+            appState.storageState === 'read-error') return;
+        try {
+          migrationUris = encodeGoogleMigrationUris(migrationTargets());
+          showMigrationPage(0);
+        } catch {
+          clearMigrationExport();
+          $('migrationExportStatus').textContent = t('qr.tooLong');
+        }
+      });
       function openBackup() {
         if (appState.locked || appState.locking) return;
         $('exportPwdInput').value = '';
@@ -21702,6 +22173,9 @@ var qrcode = function() {
         document.querySelector(`input[name="importMode"][value="${recovery ? 'replace' : 'merge'}"]`).checked = true;
         $('exportEncryptedBtn').disabled = recovery;
         $('exportPlainBtn').disabled = recovery;
+        $('migrationScopeWrap').hidden = !appState.searchQuery.trim() && appState.activeFilter === 'all';
+        $('migrationScope').value = 'all';
+        syncMigrationScope();
         $('verifyFile').disabled = recovery;
         $('verifyFilePicker').classList.toggle('is-disabled', recovery);
         if (recovery) resetVerification();
@@ -21725,6 +22199,8 @@ var qrcode = function() {
         $('verifyResult').textContent = '';
       }
       function clearBackupInputs() {
+        clearMigrationExport();
+        $('migrationExport').open = false;
         invalidateImport();
         resetImportFile();
         appState.pendingImportData = null;
@@ -21816,7 +22292,7 @@ var qrcode = function() {
         }
       });
 
-      let importPreviewSeq = 0;
+      let importFileSeq = 0, importPreviewSeq = 0;
       function invalidateImport() {
         importPreviewSeq++;
         appState.importPreview = null;
@@ -21838,12 +22314,103 @@ var qrcode = function() {
         const skip = skipped === 1 ? t('migration.skippedDupOne') : t('migration.skippedDup', { skipped });
         return t('migration.importedWithSkipped', { base, skip });
       }
-      const tokenIdentity = account => [base32Encode(base32Decode(account.secret)), account.algorithm, account.digits, account.period].join(':');
+      const canonicalSecret = account => base32Encode(base32Decode(account.secret));
+      const tokenIdentity = account => [canonicalSecret(account), account.algorithm, account.digits, account.period].join(':');
+      // Keep source metadata and conversion failures outside the native payload.
+      function parseImportFile(raw) {
+        const convert = (source, rows, parse) => {
+          const errors = new Map();
+          const accounts = rows.map((row, i) => {
+            try { return parse(row || {}); }
+            catch (error) {
+              errors.set(i, error instanceof TypeError ? t('err.accSecretInvalid') : error.message);
+              return null;
+            }
+          });
+          return { source, data: { accounts }, errors };
+        };
+        const text = raw.replace(/^\uFEFF/, '').trim();
+        let data;
+        try { data = JSON.parse(text); }
+        catch (error) {
+          if (!/^[ \t]*otpauth:\/\//im.test(text)) throw error;
+          return convert('Ente Auth / otpauth://', text.split(/\r?\n/).map(l => l.trim()).filter(Boolean), parseOtpAuthUri);
+        }
+        const encrypted = name => { throw new VaultDataError(t('v13.encrypted', { name })); };
+        if (typeof data?.servicesEncrypted === 'string' && data.servicesEncrypted.length > 0) encrypted('2FAS');
+        if (Array.isArray(data?.accounts) || (data?.encrypted === true && data.kdf === 'PBKDF2-SHA256')) {
+          return { data, source: '2FA Vault' };
+        }
+        const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+        const otp = (type, algorithm = 'SHA1', digits = 6, period = 30) => {
+          if (type !== 'TOTP') throw new VaultDataError(t('v13.unsupported', { type }));
+          if (typeof algorithm !== 'string') throw new VaultDataError(t('err.accAlgoUnsupported'));
+          if (!Number.isInteger(digits)) throw new VaultDataError(t('err.accDigitsInvalid'));
+          if (!Number.isInteger(period)) throw new VaultDataError(t('err.accPeriodInvalid'));
+          return { algorithm: algorithm.toUpperCase().replace(/-/g, ''), digits, period };
+        };
+        if (Array.isArray(data?.db?.entries)) {
+          return convert('Aegis JSON', data.db.entries, a => {
+            if (!isRecord(a) || !isRecord(a.info)) throw new VaultDataError(t('err.accNotObject'));
+            const group = Array.isArray(a.groups) ? a.groups.find(g => typeof g === 'string') : undefined;
+            return { ...otp(a.type?.toUpperCase(), a.info.algo, a.info.digits, a.info.period),
+              issuer: a.issuer, account: a.name, note: a.note, secret: a.info.secret,
+              group: group ?? (typeof a.group === 'string' ? a.group : undefined) };
+          });
+        }
+        if (Array.isArray(data?.header?.slots) && typeof data.db === 'string') encrypted('Aegis');
+        if (Array.isArray(data?.services)) {
+          const groups = new Map((Array.isArray(data.groups) ? data.groups : []).filter(g => g?.id != null).map(g => [g.id, g.name]));
+          return convert('2FAS JSON', data.services, a => {
+            if (!isRecord(a) || (a.otp !== undefined && !isRecord(a.otp))) throw new VaultDataError(t('err.accNotObject'));
+            const info = a.otp ?? {};
+            if (a.tokenType !== undefined && a.tokenType !== 'TOTP') throw new VaultDataError(t('v13.unsupported', { type: a.tokenType }));
+            const type = info.tokenType === undefined ? 'TOTP' : info.tokenType;
+            return { ...otp(type, info.algorithm, info.digits, info.period),
+              issuer: info.issuer || a.name, account: info.account || info.label, secret: a.secret, group: groups.get(a.groupId) };
+          });
+        }
+        if (data?.encrypted === true && 'encKeyValidation_DO_NOT_EDIT' in data) encrypted('Bitwarden');
+        if (Array.isArray(data?.items)) {
+          const key = a => {
+            if (!isRecord(a)) return;
+            if ('login' in a) return isRecord(a.login) ? a.login.totp : undefined;
+            if (!['TOTP', 0, 'HOTP', 1].includes(a.type)) return;
+            if (![a.name, a.issuer, a.accountName].some(v => typeof v === 'string' && v.trim())) return;
+            return a.key ?? a.totp;
+          };
+          const rows = data.items.filter(key);
+          const cipher = value => typeof value === 'string' && /^\d+\./.test(value);
+          const hasPlain = rows.some(a => typeof key(a) === 'string' && (/^otpauth:\/\//i.test(key(a).trim()) || isValidBase32(key(a))));
+          const hasCipher = data.items.some(a => typeof a === 'string' || cipher(a?.name) || cipher(key(a)));
+          if (!hasPlain && (data.encrypted === true || hasCipher)) encrypted('Bitwarden');
+          if (!rows.length) throw new VaultDataError(t('v13.noOtp'));
+          return convert(t('v13.bitwarden'), rows, a => {
+            // In vault exports, type 1 denotes a login. Only Authenticator uses it for HOTP.
+            if (!isRecord(a.login) && (a.type === 'HOTP' || a.type === 1)) {
+              throw new VaultDataError(t('err.hotpUnsupported'));
+            }
+            const value = key(a).trim();
+            const parsed = /^otpauth:\/\//i.test(value) ? parseOtpAuthUri(value) : { secret: value };
+            if (isRecord(a.login)) return { ...parsed, issuer: parsed.issuer || a.name, account: parsed.account || a.login.username,
+              password: a.login.password, note: a.notes };
+            return { ...otp('TOTP', a.algorithm, a.digits, a.period), ...parsed,
+              issuer: parsed.issuer || a.issuer || a.name, account: parsed.account || a.accountName || a.username, note: a.notes };
+          });
+        }
+        throw new VaultDataError(t('err.backupAccounts'));
+      }
+
+      function canRunImport(preview) {
+        if (!preview) return false;
+        if (!preview.valid.length) return preview.native && preview.mode === 'replace' && !preview.invalid;
+        return !preview.invalid || $('allowPartialImport').checked;
+      }
       async function previewImport() {
         invalidateImport(); setErrorBox($('importErrorBox'), '');
         const seq = ++importPreviewSeq;
-        const data = appState.pendingImportData;
-        if (!data) return;
+        if (!appState.pendingImportData) return;
+        const { data, source, errors } = appState.pendingImportData;
         try {
           const payload = data.encrypted === true ? (await decryptEnvelope(validateEnvelope(data), $('importPwdInput').value)).data : data;
           if (seq !== importPreviewSeq || !$('backupDialog').open) return;
@@ -21854,6 +22421,7 @@ var qrcode = function() {
           let duplicate = 0, invalid = 0;
           payload.accounts.forEach((value, index) => {
             try {
+              if (errors?.has(index)) throw new VaultDataError(errors.get(index));
               const account = validateAccount(value, index);
               const identity = mode === 'merge' ? tokenIdentity(account) : account.id;
               const name = account.issuer + (account.account ? ` · ${account.account}` : '');
@@ -21864,13 +22432,15 @@ var qrcode = function() {
               invalid++; rows.push({ text: t('backup.import.rowInvalid', { index: index + 1, msg: error.message }), cls: 'is-invalid' });
             }
           });
-          appState.importPreview = { valid, duplicate, invalid, mode };
-          setInlineAlert($('importPlainWarning'), data.encrypted === true && !appState.encryptedMode ? t('backup.plainWarning') : '', 'warn');
+          appState.importPreview = { valid, duplicate, invalid, mode, native: source === '2FA Vault' };
+          const needsWarning = data.encrypted === true || errors !== undefined;
+          setInlineAlert($('importPlainWarning'), needsWarning && !appState.encryptedMode ? t('backup.plainWarning') : '', 'warn');
+          $('importSource').textContent = t('v13.source', { name: source });
           $('importSummary').textContent = t('backup.import.summary', { valid: valid.length, dup: duplicate, invalid });
           $('importRows').replaceChildren(...rows.map(({ text, cls }) => { const li = document.createElement('li'); li.className = cls; li.textContent = text; return li; }));
           $('allowPartialWrap').hidden = invalid === 0;
           $('importPreview').hidden = false;
-          $('runImportBtn').disabled = (valid.length === 0 && (mode === 'merge' || invalid > 0)) || invalid > 0;
+          $('runImportBtn').disabled = !canRunImport(appState.importPreview);
           $('importPreview').scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
         } catch (error) {
           if (seq !== importPreviewSeq || !$('backupDialog').open) return;
@@ -21882,7 +22452,7 @@ var qrcode = function() {
         if (appState.locked || appState.locking || appState.cryptoTransitioning) return;
         if (appState.storageState === 'conflict') { setErrorBox($('importErrorBox'), t('toast.handleBannerInDialog')); return; }
         const preview = appState.importPreview;
-        if (!preview || (preview.invalid && (preview.valid.length === 0 || !$('allowPartialImport').checked))) return;
+        if (!canRunImport(preview)) return;
         if (preview.mode === 'replace') {
           if (!await showConfirm({ title: t('backup.import.replaceTitle'), message: t('backup.import.replaceMsg', { valid: preview.valid.length, invalidNote: preview.invalid ? t('backup.import.replaceInvalidNote', { invalid: preview.invalid }) : '' }), okText: t('backup.import.replaceOk'), isDanger: true })) return;
           if (appState.storageState === 'conflict') { setErrorBox($('importErrorBox'), t('toast.handleBannerInDialog')); return; }
@@ -21907,6 +22477,97 @@ var qrcode = function() {
       }
 
       const visibleCards = new Set();
+      const batchGroupButton = $('batchActionBar').querySelector('[data-batch="group"]');
+      function closeBatchGroup() {
+        $('batchGroupRow').hidden = true;
+        $('batchGroupInput').value = '';
+        $('batchGroupChips').replaceChildren();
+        batchGroupButton.setAttribute('aria-expanded', 'false');
+      }
+      function cancelBatchGroup() {
+        closeBatchGroup();
+        batchGroupButton.focus();
+      }
+      $('cancelBatchGroup').addEventListener('click', cancelBatchGroup);
+      $('batchGroupRow').addEventListener('keydown', event => {
+        if (event.isComposing || event.keyCode === 229) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          cancelBatchGroup();
+        } else if (event.key === 'Enter' && event.target === $('batchGroupInput')) {
+          event.preventDefault();
+          $('batchGroupRow').querySelector('[data-batch="applyGroup"]').click();
+        }
+      });
+      function exitBatch() {
+        appState.batchMode = false;
+        appState.selectedIds.clear();
+        syncBatchBar();
+      }
+      function syncBatchBar() {
+        const n = appState.selectedIds.size;
+        if (!n) closeBatchGroup();
+        $('batchModeBtn').setAttribute('aria-pressed', String(appState.batchMode));
+        $('batchActionBar').hidden = !appState.batchMode;
+        $('batchCount').textContent = t('v13.selected', { n });
+        for (const btn of $('batchActionBar').querySelectorAll('[data-batch]')) {
+          btn.disabled = !n && !['all', 'exit'].includes(btn.dataset.batch);
+        }
+      }
+      $('batchModeBtn').addEventListener('click', () => {
+        if (!mutable()) return;
+        cancelDragSort();
+        if (appState.batchMode) exitBatch();
+        else appState.batchMode = true;
+        renderAccounts();
+      });
+      $('batchActionBar').addEventListener('click', async event => {
+        const action = event.target.dataset.batch;
+        if (!action || !appState.batchMode || !mutable()) return;
+        const ids = appState.selectedIds;
+        if (action === 'exit') {
+          exitBatch();
+          renderAccounts();
+          return;
+        }
+        if (action === 'all') {
+          const visible = getFilteredSortedAccounts();
+          const clear = visible.every(a => ids.has(a.id));
+          for (const a of visible) {
+            if (clear) ids.delete(a.id);
+            else ids.add(a.id);
+          }
+          renderAccounts();
+          return;
+        }
+        if (!ids.size) return;
+        if (action === 'delete') {
+          const confirmed = await showConfirm({
+            title: t('v13.delete'), message: t('v13.deletePrompt', { n: ids.size }), okText: t('delete.ok'),
+          });
+          if (!confirmed) return;
+          if (!appState.batchMode || !mutable()) return;
+          return deleteSelected(new Set(ids), true);
+        }
+        if (action === 'group') {
+          if (!$('batchGroupRow').hidden) return cancelBatchGroup();
+          $('batchGroupRow').hidden = false;
+          batchGroupButton.setAttribute('aria-expanded', 'true');
+          renderGroupQuickChips($('batchGroupInput'), $('batchGroupChips'));
+          $('batchGroupInput').focus();
+          return;
+        }
+        if (!['applyGroup', 'pin', 'unpin'].includes(action)) return;
+        if (action === 'applyGroup' && $('batchGroupRow').hidden) return;
+        const patch = action === 'applyGroup' ? { group: $('batchGroupInput').value.trim().slice(0, 24) }
+          : { pinned: action === 'pin' };
+        const updatedAt = Date.now();
+        const next = appState.accounts.map(a => ids.has(a.id) ? { ...a, ...patch, updatedAt } : a);
+        exitBatch();
+        await saveBatchChange(next);
+      });
+
       const cardObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(changes => {
         for (const { target, isIntersecting } of changes) {
           const entry = appState.cardNodes.get(target.dataset.id);
@@ -21918,6 +22579,16 @@ var qrcode = function() {
       }, { rootMargin: '200px' }) : null;
       function renderAccounts() {
         const listEl = $('accountsList');
+        syncPrivacy();
+        const unavailable = appState.locked || ['read-error', 'conflict'].includes(appState.storageState);
+        $('batchModeBtn').hidden = unavailable || appState.accounts.length < 2;
+        if (unavailable || !appState.accounts.length) exitBatch();
+        if (appState.batchMode) {
+          const ids = new Set(appState.accounts.map(a => a.id));
+          for (const id of appState.selectedIds) if (!ids.has(id)) appState.selectedIds.delete(id);
+        }
+        syncBatchBar();
+        listEl.removeAttribute('data-sortable');
         const emptyEl = $('emptyState');
         platformCounts.clear();
         appState.cardNodes.clear();
@@ -21996,7 +22667,7 @@ var qrcode = function() {
           fragment.appendChild(buildAccountCard(acc));
         });
         listEl.replaceChildren(fragment);
-        listEl.toggleAttribute('data-sortable', appState.sortBy === 'custom' && visible.length > 1);
+        listEl.toggleAttribute('data-sortable', !appState.batchMode && appState.sortBy === 'custom' && visible.length > 1);
         tickOtpUpdates(true);
       }
 
@@ -22081,9 +22752,35 @@ var qrcode = function() {
       ['focus', 'pageshow'].forEach(ev => window.addEventListener(ev, checkAutoLock));
       setInterval(checkAutoLock, 15_000);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') resetSensitiveVisibility();
+        if (document.visibilityState === 'hidden') {
+          clearCopiedStates();
+          clearMigrationExport();
+          if (appState.privacyBlur) {
+            $('accountsList').setAttribute('data-concealed', '');
+            if (document.activeElement?.closest('.code-zone')) document.activeElement.blur();
+          }
+          resetSensitiveVisibility();
+        }
         else if (!checkAutoLock()) tickOtpUpdates(true);
       });
+
+      function syncPrivacy() {
+        $('privacyBlur').checked = appState.privacyBlur;
+        if (appState.privacyBlur) $('accountsList').dataset.privacy = 'blur';
+        else delete $('accountsList').dataset.privacy;
+      }
+      function togglePrivacy() {
+        appState.privacyBlur = !appState.privacyBlur;
+        syncPrivacy();
+        writePreference('PRIVACY', appState.privacyBlur ? '1' : '0');
+        showToast(t(appState.privacyBlur ? 'v13.privacyOn' : 'v13.privacyOff'));
+      }
+      $('privacyBlur').addEventListener('change', togglePrivacy);
+      for (const event of ['pointermove', 'pointerdown', 'focusin']) {
+        $('accountsList').addEventListener(event, () => {
+          if (!document.hidden) $('accountsList').removeAttribute('data-concealed');
+        });
+      }
 
       // ================= ACCOUNT MUTATIONS =================
       async function togglePin(id) {
@@ -22143,10 +22840,10 @@ var qrcode = function() {
         row.replaceChildren(...nodes);
       }
 
-      function renderGroupQuickChips() {
-        const existing = new Set([...getDefaultGroups()]);
+      function renderGroupQuickChips(input = $('accGroup'), chips = $('groupQuickChips')) {
+        const existing = new Set(input === $('accGroup') ? getDefaultGroups() : []);
         appState.accounts.forEach((a) => { if (a.group) existing.add(a.group); });
-        const cur = $('accGroup').value.trim();
+        const cur = input.value.trim();
         const nodes = [...existing].map((grp) => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -22154,12 +22851,13 @@ var qrcode = function() {
           btn.setAttribute('aria-pressed', String(cur === grp));
           btn.textContent = grp;
           btn.addEventListener('click', () => {
-            $('accGroup').value = $('accGroup').value.trim() === grp ? '' : grp;
-            renderGroupQuickChips();
+            input.value = input.value.trim() === grp ? '' : grp;
+            renderGroupQuickChips(input, chips);
+            if (input === $('batchGroupInput')) input.focus();
           });
           return btn;
         });
-        $('groupQuickChips').replaceChildren(...nodes);
+        chips.replaceChildren(...nodes);
       }
 
       function updateAccountLivePreview() {
@@ -22295,6 +22993,7 @@ var qrcode = function() {
       }
 
       function applyParsedTextToForm(raw, { quietBase32 = false } = {}) {
+        qrDecodeSeq++;
         const text = String(raw || '').trim();
         const msgBox = $('qrParseMsg');
         setErrorBox(msgBox, '');
@@ -22416,13 +23115,23 @@ var qrcode = function() {
         return null;
       }
 
-      async function handleQrImageBlob(blob) {
+      let qrDecodeSeq = 0;
+      $('accountDialog').addEventListener('close', () => {
+        if (!$('accountDialog').open) qrDecodeSeq++;
+      });
+      document.addEventListener('beforetoggle', event => {
+        if (event.target instanceof HTMLDialogElement && event.newState === 'open') qrDecodeSeq++;
+      }, true);
+      async function handleQrImageBlob(blob, fromDialog = true) {
         const epoch = appState.uiEpoch;
-        if (!uiActive(epoch)) return;
+        const seq = ++qrDecodeSeq;
+        const current = () => seq === qrDecodeSeq && uiActive(epoch) &&
+          (fromDialog ? $('accountDialog').open && !appState.importStage : !document.querySelector('dialog[open]'));
+        if (!current()) return;
         const msgBox = $('qrParseMsg');
         try {
           const text = await decodeQrFromImageBlob(blob);
-          if (!uiActive(epoch) || !mutable()) return;
+          if (!current() || !mutable()) return;
           if (!$('accountDialog').open && !/^otpauth-migration:\/\//i.test(text)) {
             openAccountDialog(null);
           }
@@ -22435,22 +23144,99 @@ var qrcode = function() {
             setErrorBox(msgBox, t('account.import.qrInvalid'));
           }
         } catch (err) {
-          if (!uiActive(epoch) || !mutable()) return;
+          if (!current() || !mutable()) return;
           if (!$('accountDialog').open) openAccountDialog(null);
           setErrorBox(msgBox, err.message);
         }
       }
 
       // ================= MIGRATION BATCH IMPORT DIALOG =================
-      function openMigrationDialog(items, { source = 'migration' } = {}) {
+      let migrationBatch = null;
+      function resetMigrationBatch() {
+        migrationBatch = null;
+        $('migrationLink').value = '';
+        $('migrationImage').value = '';
+        $('migrationProgress').value = 0;
+        $('migrationPages').hidden = true;
+        $('migrationNotice').textContent = '';
+        $('migrationStatus').textContent = '';
+        $('migrationDefaultGroup').value = '';
+        $('migrationList').replaceChildren();
+        appState.pendingMigrationItems = [];
+      }
+      $('migrationDialog').addEventListener('close', () => {
+        if (!$('migrationDialog').open) resetMigrationBatch();
+      });
+      async function appendMigrationPage(input) {
+        const batch = migrationBatch;
+        if (!batch || !input) return;
+        try {
+          const raw = typeof input === 'string' ? input : await decodeQrFromImageBlob(input);
+          if (batch !== migrationBatch || !$('migrationDialog').open || !mutable()) return;
+          if (!/^otpauth-migration:\/\//i.test(raw.trim())) throw new Error(t('v13.wrong'));
+          openMigrationDialog(parseGoogleMigrationUri(raw), { append: true });
+        } catch (error) {
+          if (batch === migrationBatch) $('migrationNotice').textContent = error.message;
+        }
+      }
+      $('migrationLink').addEventListener('input', event => {
+        if (event.isComposing || (event.inputType === 'insertText' && event.data?.length === 1)) return;
+        if (event.inputType !== 'insertFromPaste' && !/[?&]data=./i.test(event.target.value)) return;
+        const value = event.target.value;
+        event.target.value = '';
+        appendMigrationPage(value);
+      });
+      $('migrationLink').addEventListener('keydown', event => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        event.preventDefault();
+        appendMigrationPage(event.target.value);
+        event.target.value = '';
+      });
+      bindFileDrop($('migrationDrop'), $('migrationImage'));
+      $('migrationImage').addEventListener('change', event => {
+        appendMigrationPage(event.target.files[0]);
+        event.target.value = '';
+      });
+
+      function openMigrationDialog(items, { source = 'migration', append = false } = {}) {
         if (appState.locked || appState.locking) return;
+        if (!append) qrDecodeSeq++;
+        const meta = items.batchMeta;
+        if (append && !migrationBatch) return;
+        const checks = append ? [...$('migrationList').querySelectorAll('input')].map(cb => cb.checked) : [];
+        if (!append) {
+          resetMigrationBatch();
+          if (meta?.batchSize > 1 && meta.hasBatchId) migrationBatch = { ...meta, pages: new Set() };
+        }
+        if (migrationBatch) {
+          const { batchId, batchSize, pages } = migrationBatch;
+          if (!meta?.hasBatchId) throw new Error(t('v13.missingBatchId'));
+          if (meta.batchId !== batchId || meta.batchSize !== batchSize || meta.version !== migrationBatch.version) throw new Error(t('v13.wrong'));
+          if (pages.has(meta.batchIndex)) {
+            $('migrationNotice').textContent = t('v13.same');
+            return;
+          }
+          pages.add(meta.batchIndex);
+          $('migrationNotice').textContent = '';
+          $('migrationPages').hidden = false;
+          $('migrationProgress').max = batchSize;
+          $('migrationProgress').value = pages.size;
+          $('migrationStatus').textContent = t('v13.progress', { n: pages.size, total: batchSize, page: meta.batchIndex + 1 });
+          const seen = new Set();
+          items = [...appState.pendingMigrationItems, ...items].filter(item => {
+            if (!item.supported) return true;
+            const key = tokenIdentity(item);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+        }
         appState.pendingMigrationItems = items;
         appState.migrationSource = source;
         const supportedCount = items.filter((i) => i.supported).length;
         $('migrationDialogTitle').textContent = t(source === 'text' ? 'migration.textTitle' : 'migration.title');
         $('migrationSummary').textContent = t(source === 'text' ? 'migration.textSummary' : 'migration.summary', { total: items.length, supported: supportedCount });
-        $('migrationDefaultGroup').value = '';
-        setErrorBox($('migrationErrorBox'), '');
+        setErrorBox($('migrationErrorBox'), meta?.batchSize > 1 && !meta.hasBatchId ? t('v13.missingBatchId') : '');
 
         const listEl = $('migrationList');
         const rows = items.map((item, idx) => {
@@ -22463,7 +23249,7 @@ var qrcode = function() {
           const cb = document.createElement('input');
           cb.type = 'checkbox';
           cb.dataset.migIdx = String(idx);
-          cb.checked = item.supported && !item.ambiguous;
+          cb.checked = checks[idx] ?? (item.supported && !item.ambiguous);
           cb.disabled = !item.supported;
 
           const badge = document.createElement('div');
@@ -22521,7 +23307,7 @@ var qrcode = function() {
           return row;
         });
         listEl.replaceChildren(...rows);
-        $('migrationDialog').showModal();
+        if (!append) $('migrationDialog').showModal();
       }
 
       // ================= QR EXPORT DIALOG =================
@@ -22756,7 +23542,7 @@ var qrcode = function() {
       }
 
       $('accountsList').addEventListener('pointerdown', (event) => {
-        if (sortDrag || !event.isPrimary || event.button !== 0) return;
+        if (appState.batchMode || sortDrag || !event.isPrimary || event.button !== 0) return;
         const card = event.target.closest('.account-card');
         if (!card || event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
         const touch = event.pointerType !== 'mouse';
@@ -22833,10 +23619,16 @@ var qrcode = function() {
           cancelDragSort();
           return;
         }
-        if (e.isComposing || appState.locked || appState.locking) return;
+        if (e.isComposing || e.keyCode === 229 || appState.locked || appState.locking) return;
         const activeTag = document.activeElement?.tagName;
         const inField = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
         const modalOpen = Boolean(document.querySelector('dialog[open]'));
+        if (!modalOpen && !inField && !document.activeElement?.isContentEditable && !e.repeat &&
+            e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.code === 'KeyH' || e.key.toLowerCase() === 'h')) {
+          e.preventDefault();
+          togglePrivacy();
+          return;
+        }
         if (!modalOpen && ((e.key === '/' && !inField) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'))) {
           e.preventDefault();
           $('searchInput').focus();
@@ -22857,7 +23649,7 @@ var qrcode = function() {
           if (openDialog && (openDialog.id !== 'accountDialog' || appState.importStage)) return;
           e.preventDefault();
           const file = imgItem.getAsFile();
-          if (file) handleQrImageBlob(file);
+          if (file) handleQrImageBlob(file, Boolean(openDialog));
           return;
         }
         const activeTag = document.activeElement?.tagName;
@@ -22923,6 +23715,7 @@ var qrcode = function() {
       }
       function rejectMultiAccount(count, rawText = '') {
         setErrorBox($('qrParseMsg'), '');
+        qrDecodeSeq++;
         const parsedItems = rawText ? parseBatchDelimitedText(rawText) : [];
         if (parsedItems.some(item => item.supported && (parsedItems.length > 1 || item.ambiguous))) {
           appState.pendingBatchTextItems = parsedItems;
@@ -22955,6 +23748,7 @@ var qrcode = function() {
         }, 0);
       }
       $('smartImportInput').addEventListener('input', () => {
+        qrDecodeSeq++;
         setErrorBox($('qrParseMsg'), '');
         clearBatchTextBanner();
       });
@@ -22991,7 +23785,7 @@ var qrcode = function() {
         renderPlatformQuickChips();
         updateIssuerIconPreview();
       });
-      $('accGroup').addEventListener('input', renderGroupQuickChips);
+      $('accGroup').addEventListener('input', () => renderGroupQuickChips());
 
       ['accSecret', 'accAlgo', 'accDigits', 'accPeriod'].forEach((id) => {
         $(id).addEventListener('input', updateAccountLivePreview);
@@ -23458,6 +24252,7 @@ var qrcode = function() {
         setBackupTextFeedback(t('backup.text.exportedOk', { count: targets.length }), true);
       });
       function resetImportFile() {
+        importFileSeq++;
         $('importFileInput').value = '';
         syncImportFileName();
       }
@@ -23487,23 +24282,23 @@ var qrcode = function() {
         invalidateImport(); setErrorBox($('importErrorBox'), '');
         $('previewImportBtn').disabled = true;
         appState.pendingImportData = null;
-        const seq = importPreviewSeq;
+        const seq = ++importFileSeq;
         $('importPwdInput').value = '';
         $('importDecryptField').hidden = true;
         resetPasswordToggle($('toggleImportPwdBtn'), $('importPwdInput'));
         const file = $('importFileInput').files[0];
         if (!file) return;
         try {
-          const data = JSON.parse(await file.text());
-          if (seq !== importPreviewSeq || !$('backupDialog').open) return;
-          if (!data || typeof data !== 'object' || (!Array.isArray(data.accounts) && data.encrypted !== true)) throw new VaultDataError(t('err.backupAccounts'));
-          appState.pendingImportData = data;
+          const result = parseImportFile(await file.text());
+          if (seq !== importFileSeq || !$('backupDialog').open) return;
+          appState.pendingImportData = result;
+          const { data } = result;
           $('importDecryptField').hidden = data.encrypted !== true;
           $('previewImportBtn').disabled = false;
           if (data.encrypted) $('importPwdInput').focus();
           else await previewImport();
         } catch (error) {
-          if (seq !== importPreviewSeq || !$('backupDialog').open) return;
+          if (seq !== importFileSeq || !$('backupDialog').open) return;
           if (!(error instanceof SyntaxError || error instanceof VaultDataError || error instanceof DOMException)) throw error;
           setErrorBox($('importErrorBox'), t('backup.import.readErr', { msg: error.message }));
         }
@@ -23518,7 +24313,7 @@ var qrcode = function() {
         }
       });
       document.querySelectorAll('input[name="importMode"]').forEach(input => input.addEventListener('change', () => {
-        if (appState.importPreview || (appState.pendingImportData && appState.pendingImportData.encrypted !== true)) {
+        if (appState.importPreview || (appState.pendingImportData && appState.pendingImportData.data.encrypted !== true)) {
           guardedPreviewImport();
         } else {
           invalidateImport();
@@ -23527,7 +24322,7 @@ var qrcode = function() {
       $('previewImportBtn').addEventListener('click', guardedPreviewImport);
       $('allowPartialImport').addEventListener('change', () => {
         const preview = appState.importPreview;
-        $('runImportBtn').disabled = !preview || (preview.valid.length === 0 && (preview.mode === 'merge' || preview.invalid > 0)) || (preview.invalid > 0 && !$('allowPartialImport').checked);
+        $('runImportBtn').disabled = !canRunImport(preview);
       });
       $('runImportBtn').addEventListener('click', busyGuard(() => $('runImportBtn'), runImport));
 
@@ -23651,7 +24446,81 @@ var qrcode = function() {
       $('copyFmtNote').addEventListener('change', (e) => updateCopyFmt({ includeNote: e.target.checked }));
       syncCopyFmtUi();
 
+      let healthTimer = null;
+      function accountHealth(accounts) {
+        const real = accounts.filter(a => !a.isDemo);
+        const repeated = key => {
+          const counts = new Map();
+          for (const a of real) {
+            const value = key(a);
+            if (value) counts.set(value, (counts.get(value) || 0) + 1);
+          }
+          return real.filter(a => counts.get(key(a)) >= 2);
+        };
+        return {
+          duplicate: repeated(canonicalSecret),
+          short: real.filter(a => base32Decode(a.secret).length < 10),
+          reuse: repeated(a => a.password),
+          missing: real.filter(a => !a.account.trim()),
+        };
+      }
+      function closeHealth() {
+        clearInterval(healthTimer);
+        healthTimer = null;
+        $('healthPanel').open = false;
+        $('healthResults').replaceChildren();
+        $('healthClock').textContent = '';
+      }
+      function renderHealth() {
+        if (!$('healthPanel').open || !$('settingsDialog').open) return closeHealth();
+        const results = $('healthResults');
+        results.replaceChildren();
+        results.classList.remove('healthy');
+        const issues = accountHealth(appState.accounts);
+        for (const [key, accounts] of Object.entries(issues)) {
+          if (!accounts.length) continue;
+          const row = document.createElement('div');
+          row.className = 'compact-actions';
+          const heading = document.createElement('strong');
+          heading.textContent = t('v13.' + key) + ' (' + accounts.length + ')';
+          row.append(heading);
+          for (const a of accounts) {
+            const btn = document.createElement('button');
+            btn.className = 'chip-btn';
+            btn.type = 'button';
+            btn.textContent = a.issuer + (a.account ? ' · ' + a.account : '');
+            btn.addEventListener('click', () => {
+              $('settingsDialog').close();
+              openAccountDialog(a);
+            });
+            row.append(btn);
+          }
+          results.append(row);
+        }
+        if (!results.childElementCount) {
+          const hasReal = appState.accounts.some(a => !a.isDemo);
+          results.classList.toggle('healthy', hasReal);
+          results.textContent = t(hasReal ? 'v13.healthy' : 'v13.noData');
+        }
+        const tick = () => {
+          const now = new Date();
+          $('healthClock').textContent = t('v13.clock', {
+            local: now.toLocaleTimeString(getActiveLocale(), { hourCycle: 'h23' }),
+            utc: now.toISOString().slice(11, 19),
+          });
+        };
+        clearInterval(healthTimer);
+        tick();
+        healthTimer = setInterval(tick, 1000);
+      }
+      $('healthPanel').addEventListener('toggle', renderHealth);
+      $('settingsDialog').addEventListener('close', () => {
+        if (!$('settingsDialog').open) closeHealth();
+      });
+
       function syncSettingsModalUi({ preserveStatus = false } = {}) {
+        syncPrivacy();
+        if ($('healthPanel').open) renderHealth();
         syncThemeControls();
         syncLanguageControls();
         syncCopyFmtUi();
@@ -23938,7 +24807,7 @@ var qrcode = function() {
       $('undoDeleteBtn').addEventListener('click', undoDelete);
       $('selectCopyTextBtn').addEventListener('click', () => { $('manualCopyText').focus(); $('manualCopyText').select(); });
       $('manualCopyDialog').addEventListener('close', () => { $('manualCopyText').value = ''; });
-      $('retrySaveBtn').addEventListener('click', async () => { if (await saveVault()) { renderAll(); showToast(t('toast.savedCurrent')); } });
+      $('retrySaveBtn').addEventListener('click', async () => { if (pendingBatchSave) return; if (await saveVault()) { renderAll(); showToast(t('toast.savedCurrent')); } });
       $('downloadRawBtn').addEventListener('click', () => {
         const blob = new Blob([appState.rawRecovery], { type: 'application/json' });
         const url = URL.createObjectURL(blob), anchor = document.createElement('a');

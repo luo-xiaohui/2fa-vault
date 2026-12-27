@@ -12,6 +12,12 @@ A **single-file, zero-network, completely offline** browser-based 2FA (TOTP) and
 
 ## Key Features
 
+### V1.3 Migration and Management
+- **Offline import** lets you preview unencrypted JSON from Aegis, 2FAS, or Bitwarden and `otpauth://` text from Ente Auth in Backup & Restore. Bitwarden logins also import any saved passwords.
+- **Two-way Google Authenticator migration** supports multi-page QR imports and QR exports for all accounts or the current filter. These codes contain plaintext secrets and omit custom periods. Use standard `otpauth://` links for accounts with periods other than 30 seconds.
+- **Filters and bulk actions** prioritize groups and platforms with multiple accounts in large vaults. Expand the list to see other platforms. Select accounts to group, pin, unpin, or delete them together. You can undo a batch deletion for 25 seconds.
+- **Privacy and local checks** include `Alt+H` to toggle blurring of current and next codes. In Settings, check for duplicate or short secrets, reused login passwords, and missing account names. Compare the device’s local time and UTC side by side.
+
 ### Offline Security & Reliability
 - **Single-File, Zero Network & Offline CSP**: Bundles offline QR decoding (`jsQR`), QR generation (`qrcode-generator`), embedded fonts, and dual Web Crypto + pure-JS cryptographic engines (with async chunked pure-JS PBKDF2 to keep the UI responsive), enforced by a strict offline Content Security Policy so everything runs cleanly offline and over `file://`.
 - **Optional Master Password Lock**: Protects secrets, login passwords, refresh tokens, and notes in browser local storage using `AES-256-GCM` with `PBKDF2-HMAC-SHA256`, supporting inactivity auto-lock, automatic masking when switching tabs, and instant manual lock. New master passwords and newly exported encrypted backups use 600,000 PBKDF2 iterations. Older encrypted data is read using its original iteration count.
